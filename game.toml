@@ -1,0 +1,124 @@
+# Mega Man - Battle & Chase (Europe, SLES-00766) — the official English PAL release.
+# Identity autofilled by tools/new_project_layout/probe_disc.py, then pointed at
+# the game program below.
+
+# The disc boots SLES_007.66, a small loader that plays the Capcom logo movie
+# and then loads ROCKBC.EXE (the whole game) at the same address. The game is
+# the program translated ahead of time; the loader is not.
+[game]
+name = "Mega Man - Battle & Chase"
+id = "SLES-00766"
+players = 2
+exe = "disc/ROCKBC.EXE"
+disc = "disc/Mega Man - Battle & Chase (Europe).cue"
+load_address = "0x80010000"
+entry_pc = "0x800909E4"
+text_size = "0x000AA800"
+stack_base = "0x801FFFF0"
+# Boot only from an original dump (docs/ORIGINAL_DISC_POLICY.md): SHA-256 of
+# the single MODE2/2352 data track, and its mounted-TOC fingerprint (the same
+# value netplay requires below).
+required_disc_sha256 = ["5ac6d77538645128b1426fc7d84a6681f3a285ed1d8ecab0bdbf273a2a89d354"]
+required_disc_fps = ["a017aa8852c374b9065b206c6108cdf9c79c937baa9f4dd8118f6451936a7011"]
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Mega Man - Battle & Chase (Europe).bin"
+cue_name = "Mega Man - Battle & Chase (Europe).cue"
+boot_exe = "ROCKBC.EXE"
+known_sizes = [339243072]
+known_md5 = [
+  "e15773bd163762d727a19ea615208993",
+]
+known_sha1 = [
+  "e5b2d0b8459c637eb16b0595ce6d7a95883d13b2",
+]
+known_crc32 = [
+  "40b21cd3",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "build/generated/game"
+strict = true
+# Resident loading (src/loading.c): end of libcd's CD interrupt dispatcher.
+# High frame rate (src/frame_interp.c): each polygon emitter's list link.
+mod_instruction_sites = [
+    "0x8008FB64",
+    "0x80087A20", "0x80087CC8", "0x80087EB0", "0x800880E4", "0x800882E8", "0x80088538",
+    "0x8004C8F0", "0x8004CFBC", "0x8004C394",
+    "0x8004A184",
+]
+# Resident loading: the loader task (FUN_8001e0d0) finishes a delivered file.
+# High frame rate: DrawOTag call site, model drawers, polygon emitters.
+mod_function_entry_funcs = [
+    "0x8001E0D0",
+    "0x800150F0",
+    "0x8004B4A8", "0x8004AA2C", "0x8004B0C4", "0x8004AFA8",
+    "0x8008784C", "0x80087A70", "0x80087D18", "0x80087F00", "0x80088134", "0x80088338",
+    "0x8004BA80", "0x8004A0DC",
+]
+
+# Widescreen 16:9 (src/widescreen.c, package sles-00766.enhancement.widescreen).
+# Everything here is identity at 4:3: the cull margin is 0 and the immediate
+# selector stays 0 unless the package is enabled.
+[widescreen.cull]
+# Loads of the view clip box (scratchpad 0x1F80003C left / 0x1F80003E right)
+# by the six 3D polygon emitters, the scenery and object billboards, the
+# scenery visibility pass, the shadows and the sky. A loaded 0 or 320 (a
+# full-width view's right bound once the widescreen package has patched the
+# layouts from 319 to 320) moves out by the reveal; the lower panel's view
+# (200 wide) keeps its right bound.
+clip_edge_x_load_sites = [
+    "0x80087890", "0x800878A0",   # FUN_8008784C  lh a2/a3
+    "0x80087AB4", "0x80087AC4",   # FUN_80087A70
+    "0x80087D5C", "0x80087D6C",   # FUN_80087D18  lh s6/s7
+    "0x80087F44", "0x80087F54",   # FUN_80087F00
+    "0x80088178", "0x80088188",   # FUN_80088134
+    "0x8008837C", "0x8008838C",   # FUN_80088338
+    "0x8004C710", "0x8004C758",   # FUN_8004C504 scenery billboards
+    "0x8004C9B8", "0x8004C9D4",   # FUN_8004C90C scenery visibility (+-160)
+    "0x8004CDEC", "0x8004CE18",   # FUN_8004CCC4 object sprites
+    "0x8004C068", "0x8004C0C0",   # FUN_8004BA80 shadows
+    "0x8004A1B4",                 # FUN_8004A0DC sky, right bound
+]
+clip_edge_width = 320
+
+[mod_immediate]
+sites = [
+    # FUN_8004A0DC sky row end: slti v0, t2, 0x160 -> 0x1A0 (15 columns).
+    { address = "0x8004A310", expected = "0x29420160", group = 1, values = [0x1A0] },
+]
+
+[runtime]
+window_title = "Mega Man Battle & Chase Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+internal_resolution = "4x"
+# PGXP: sub-pixel vertex positions and perspective-correct textures.
+geometry_correction = true
+perspective_texturing = true
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 1
+required_disc_fp = "a017aa8852c374b9065b206c6108cdf9c79c937baa9f4dd8118f6451936a7011"
+
+# CPU overclock (frame-rate experiment), off. The gate keeps it off until
+# ROCKBC.EXE is in memory (its entry word), so the BIOS and loader run at
+# normal speed.
+[timing]
+guest_cycle_scale = 1
+guest_cycle_scale_gate = [
+  { addr = 0x800909E4, value = 0x3C02800C },
+]

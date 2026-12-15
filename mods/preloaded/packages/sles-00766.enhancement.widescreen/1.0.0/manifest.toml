@@ -1,0 +1,148 @@
+format_version = 6
+id = "sles-00766.enhancement.widescreen"
+version = "1.0.0"
+name = "Widescreen"
+author = "MMBCRecomp"
+description = "Experimental: races fill a 16:9 screen with a wider view of the course. Title, menus and other 2D screens stay 4:3."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLES-00766"
+
+[[feature]]
+id = "widescreen"
+name = "Widescreen 16:9"
+description = "Races show more of the course to the left and right, at the original proportions, with the HUD at the screen edges. The pause menu and the one-player lower panel stay in the middle; title, menus and select screens stay 4:3. High Frame Rate does not add frames while this is on. Save states made with this off do not load with it on, and the reverse."
+group = "Display"
+channel = "experimental"
+default_enabled = false
+
+[[plugin]]
+feature = "widescreen"
+id = "sles-00766.widescreen"
+
+# The game's view layouts (0x8009D920: x, y, width, height per view, three
+# views per layout) give full-screen views a width of 319, so the last
+# column (x = 319) is never drawn. At 4:3 that column is the screen edge; in
+# a wide frame it is a dark line one pixel wide at the old right edge. Full
+# width is 320. (The GTE centre, width / 2, moves from 159 to 160.)
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D924
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D92C
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D934
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D93C
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D94C
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D954
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D95C
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D964
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D96C
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D97C
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D98C
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D994
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D99C
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D9A4
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D9AC
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D9B4
+expected = "3F 01"
+replace = "40 01"
+
+[[patch]]
+feature = "widescreen"
+target = "main_exe"
+address = 0x8009D9C4
+expected = "3F 01"
+replace = "40 01"

@@ -1,0 +1,68 @@
+format_version = 6
+id = "sles-00766.enhancement.high-frame-rate"
+version = "1.0.0"
+name = "High Frame Rate"
+author = "MMBCRecomp"
+description = "Experimental: shows in-between images of races at the selected frame rate. The game still runs at its original speed and every original image is still shown."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLES-00766"
+
+[[feature]]
+id = "high-frame-rate"
+name = "High Frame Rate"
+description = "The game draws 16.7 images per second. This fills the gaps with images of the course, karts, trees, shadows and sky moved part of the way to the next original image, which the game has already finished, so no delay is added. The HUD and menus change only when the original images do. Needs OpenGL with the render and present threads on; does not add frames while Widescreen is on."
+group = "Display"
+channel = "experimental"
+default_enabled = false
+
+[[option]]
+feature = "high-frame-rate"
+id = "frame-rate"
+label = "Frame rate"
+description = "Display refresh rate follows the screen the game is on. A fixed value sets the presentation target; the game keeps its original speed. 50 fills only the game's own repeated frames."
+group = "Display"
+type = "choice"
+default = "display"
+
+[[option.choice]]
+value = "display"
+label = "Display refresh rate"
+
+[[option.choice]]
+value = "360"
+label = "360"
+
+[[option.choice]]
+value = "240"
+label = "240"
+
+[[option.choice]]
+value = "180"
+label = "180"
+
+[[option.choice]]
+value = "165"
+label = "165"
+
+[[option.choice]]
+value = "144"
+label = "144"
+
+[[option.choice]]
+value = "120"
+label = "120"
+
+[[option.choice]]
+value = "60"
+label = "60"
+
+[[option.choice]]
+value = "50"
+label = "50"
+
+[[plugin]]
+feature = "high-frame-rate"
+id = "sles-00766.high-frame-rate"

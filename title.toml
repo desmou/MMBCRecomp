@@ -1,0 +1,8 @@
+[title]
+[build]
+# Full PGXP coverage: build the runtime with precision tracking on every
+# GTE and CPU path instead of the limited default.
+pgxp = true
+# Title-owned trusted plugins (statically linked; packages select them).
+hook_sources = ["src/rumble.c", "src/loading.c", "src/frame_interp.c", "src/frame_interp_core.c",
+                "src/widescreen.c"]

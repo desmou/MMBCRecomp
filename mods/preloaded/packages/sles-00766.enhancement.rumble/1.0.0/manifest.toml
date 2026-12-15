@@ -1,0 +1,42 @@
+format_version = 5
+id = "sles-00766.enhancement.rumble"
+version = "1.0.0"
+name = "Rumble"
+author = "MMBCRecomp"
+description = "Gamepad rumble for race events. The original game has no rumble; this adds it, with the same strengths and lengths as the other Mega Man recomps."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLES-00766"
+
+[[feature]]
+id = "rumble"
+name = "Rumble"
+description = "A gamepad that can rumble shakes when your kart is hit by an attack, launched into the air, caught by an item or falls off, with a tap when it hits a wall or another kart, and lightly on a boost or a stalled start. In Versus mode each player's own pad rumbles."
+group = "Controls"
+default_enabled = true
+
+[[option]]
+feature = "rumble"
+id = "strength"
+label = "Strength"
+description = "Low is 60% of Medium, High 130%."
+type = "choice"
+default = "medium"
+
+[[option.choice]]
+value = "low"
+label = "Low"
+
+[[option.choice]]
+value = "medium"
+label = "Medium"
+
+[[option.choice]]
+value = "high"
+label = "High"
+
+[[plugin]]
+feature = "rumble"
+id = "sles-00766.rumble"

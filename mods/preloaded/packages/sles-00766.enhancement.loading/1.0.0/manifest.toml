@@ -1,0 +1,22 @@
+format_version = 5
+id = "sles-00766.enhancement.loading"
+version = "1.0.0"
+name = "Shorter Loads"
+author = "MMBCRecomp"
+description = "Serves the game's data loads from memory instead of the emulated CD drive. The game's own loader still runs and consumes every byte; music and voice streams still play from the drive."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLES-00766"
+
+[[feature]]
+id = "loading"
+name = "Shorter Loads"
+description = "Reads each data file from a verified copy in memory as soon as the game asks for it, instead of waiting for a double-speed CD drive. Only original, unmodified disc files are served this way; anything else loads from the drive as before. Turn off to load exactly as the original drive did."
+group = "Loading"
+default_enabled = true
+
+[[plugin]]
+feature = "loading"
+id = "sles-00766.loading"

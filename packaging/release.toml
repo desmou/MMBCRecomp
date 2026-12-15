@@ -1,0 +1,37 @@
+# PSXRecomp's optimized release builder (psxrecomp/tools/package_title_release.py), for developer builds only.
+# It ships the compiled game, so it is not how this title is released: the public release is a launcher that builds the
+# game from the player's disc (release/package.py, docs/RELEASE.md).
+schema = 1
+
+[product]
+name = "Mega_Man_-_Battle___Chase"
+display_name = "Mega Man - Battle & Chase"
+exe_name = "Mega_Man_-_Battle___Chase"
+version_file = "VERSION"
+
+[build]
+cmake_args = ["-DPSX_SDL_BACKEND=SDL3", "-DPSX_PGXP_VARIANT=OFF"]
+# Selective PGO defaults on for supported native GNU/Ninja toolchains. Do not
+# add per-title profile paths or reuse another build's training data.
+
+[aot]
+mode = "none"
+# Add a reviewed title AOT profile when one exists; the generic scaffold does
+# not invent title-specific overlay coverage.
+
+[overlay_toolchain]
+ship = false
+
+[payload]
+start_here = "packaging/release/START_HERE.txt"
+files = ["README.md"]
+
+[linux]
+desktop_file = "packaging/linux/Mega_Man_-_Battle___Chase.desktop"
+icon = "psxrecomp/assets/psxrecomp.png"
+payload_dir = "Mega_Man_-_Battle___Chase"
+env_prefix = "PSX_MEGA_MAN___BATTLE___CHASE"
+
+[diagnostics]
+game_id = "SLES-00766"
+package_id = "sles-00766.diagnostics"

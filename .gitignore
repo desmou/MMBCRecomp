@@ -1,0 +1,19 @@
+build/
+__pycache__/
+*.pyc
+build-release/
+dist/
+disc/
+saves/
+*.mcr
+psx_freeze_*.json
+psx_last_run_report.json
+# maintainer-only helpers and agent notes (sibling-project convention)
+play.cmd
+CLAUDE.md
+# stale CMake caches set aside after the folder move
+*.oldpath
+*.oldpath.txt
+# runtime captures and screenshots
+path=*.png
+psx_freeze_heartbeat.json
