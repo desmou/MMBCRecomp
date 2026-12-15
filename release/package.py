@@ -157,7 +157,9 @@ def main() -> int:
     subprocess.run([str(tools / "bin" / "clang++.exe"), "-std=c++20", "-O2", "-static", "-municode", "-mwindows",
                     f'-DMMBC_SUPPORT_SHA=L"{digest}"', f'-DMMBC_VERSION=L"{version}"',
                     str(ROOT / "launcher" / "Launcher.cpp"), str(WORK / "launcher.res"), "-o", str(exe),
-                    "-lcomctl32", "-lcomdlg32", "-lshell32", "-lole32", "-luser32", "-lgdi32", "-s"],
+                    "-lcomctl32", "-lcomdlg32", "-lshell32", "-lole32", "-luser32", "-lgdi32", "-s",
+                    # No build time in the exe: the same commit gives the same launcher, byte for byte.
+                    "-Wl,--no-insert-timestamp"],
                    env=env, check=True)
     embedded_zip(exe, source_zip.read_bytes())
     write_sidecar(exe)

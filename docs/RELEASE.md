@@ -22,7 +22,8 @@ MMX8Recomp, CSSRecomp). The owner chose this model on 2026-12-15.
    `recomplauncher.json`.
 3. Commit `recomplauncher.json`. The source records the last commit that changed the source, and
    this file is not part of it, so that commit leaves the id as it is. Running the packager again
-   gives the same source ZIP.
+   gives the same source ZIP and the same launcher, byte for byte (the linker writes no build
+   time), so anyone can check a published launcher against its commit.
 4. Publish the files in `dist/` as the release for `VERSION`.
 
 ## On the player's PC
