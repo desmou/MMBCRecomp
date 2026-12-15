@@ -38,6 +38,13 @@ FRAMEWORKS = ("psxrecomp", "recomp-ui")
 # Title files that are not source: recomplauncher.json names the installation the source makes (release/package.py
 # keeps its id in step), so it can change without the source changing.
 OUTSIDE = ("recomplauncher.json",)
+# Title files the game's build does not read: the launcher and its release tooling, and the documents. They stay out
+# of the bundle, so a change to them keeps the installation the launcher builds (its id is the bundle's digest).
+NOT_BUILT = ("release/", "docs/", "README.md", ".gitattributes", ".gitignore")
+
+
+def built(rel: str) -> bool:
+    return rel not in OUTSIDE and not rel.startswith(NOT_BUILT)
 
 # Never in the title's own tree: disc images and tracks, saves, programs.
 REFUSED_SUFFIXES = {".bin", ".cue", ".iso", ".chd", ".img", ".ccd", ".sub", ".sbi", ".ecm", ".pbp",
@@ -93,14 +100,15 @@ def title_dirty() -> list[str]:
 
 
 def title_commit() -> str:
-    """The last commit that changed the source: a commit that changes only OUTSIDE files keeps the bundle, and so
+    """The last commit that changed the source: a commit that changes only files outside it keeps the bundle, and so
     the installation id, as it was."""
     out = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%H", "--", ".",
-                          *[f":(exclude){name}" for name in OUTSIDE]],
+                          *[f":(exclude){name.rstrip('/')}" for name in OUTSIDE + NOT_BUILT]],
                          capture_output=True, text=True).stdout.strip()
     if not out:
         return "uncommitted"
-    return out + "-modified" if title_dirty() else out
+    changed = [line for line in title_dirty() if built(line[3:].strip('"').split(" -> ")[-1])]
+    return out + "-modified" if changed else out
 
 
 def collect(full: bool = False) -> list[tuple[str, Path]]:
@@ -110,7 +118,7 @@ def collect(full: bool = False) -> list[tuple[str, Path]]:
         if rel in FRAMEWORKS:
             continue  # the submodule entries themselves
         pure = PurePosixPath(rel)
-        if pure.parts[0] in FRAMEWORKS:
+        if pure.parts[0] in FRAMEWORKS or not built(rel):
             continue
         if REFUSED_PARTS.intersection(pure.parts[:-1]) or pure.suffix.lower() in REFUSED_SUFFIXES:
             raise SystemExit(f"source_bundle: refused, not public source: {rel}")

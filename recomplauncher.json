@@ -5,6 +5,7 @@
   "repo": "desmou/MMBCRecomp",
   "system": {
     "windows": {
+      "version": "10",
       "graphics": {
         "opengl": "3.3"
       }
@@ -53,12 +54,12 @@
     "label": "Download build tools and build the game from your disc",
     "keeps_copy": true,
     "done": [
-      "{data}/Installations/d6d1a6318bb9a71b/SLES-00766/ready",
-      "{data}/Installations/d6d1a6318bb9a71b/SLES-00766/disc/Mega Man - Battle & Chase (Europe).bin"
+      "{data}/Installations/66ff759cbfa10799/SLES-00766/ready",
+      "{data}/Installations/66ff759cbfa10799/SLES-00766/disc/Mega Man - Battle & Chase (Europe).bin"
     ]
   },
   "saves": [
-    "{data}/saves"
+    "{data}/Memory Cards"
   ],
   "folders": {
     "game": [
@@ -68,7 +69,7 @@
     ],
     "saves": [
       {
-        "path": "{data}/saves"
+        "path": "{data}/Memory Cards"
       }
     ],
     "logs": [
@@ -79,24 +80,440 @@
   },
   "settings": [
     {
-      "id": "renderer",
-      "label": "Renderer",
+      "id": "window",
+      "label": "Window mode",
       "group": "Display",
-      "help": "OpenGL draws at a higher resolution with sharper 3D (PGXP). Software is the reference picture, at the PlayStation's own resolution. Picture, PGXP and enhancement options are kept in the game's own Settings and Mods pages (settings.toml).",
+      "help": "Automatic opens fullscreen in Big Picture and as you left it on the desktop. Alt+Enter switches during play.",
       "in": "args",
       "choices": [
         {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Windowed",
+          "args": [
+            "--windowed"
+          ]
+        },
+        {
+          "label": "Fullscreen",
+          "args": [
+            "--fullscreen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "group": "Display",
+      "help": "OpenGL draws at a higher resolution, with steady 3D (PGXP). Software is the original picture, at the PlayStation's own resolution.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
           "label": "OpenGL",
           "args": [
-            "--renderer",
-            "opengl"
+            "--renderer=opengl"
           ]
         },
         {
           "label": "Software",
           "args": [
-            "--renderer",
-            "software"
+            "--renderer=software"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "group": "Display",
+      "help": "How many times the console's own 240 lines the game is drawn at, with OpenGL: 5× fills a 1080p screen and 9× a 4K one.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Match the window",
+          "args": [
+            "--resolution=display"
+          ]
+        },
+        {
+          "label": "1× (original)",
+          "args": [
+            "--resolution=1"
+          ]
+        },
+        {
+          "label": "2× (480p)",
+          "args": [
+            "--resolution=2"
+          ]
+        },
+        {
+          "label": "3× (720p)",
+          "args": [
+            "--resolution=3"
+          ]
+        },
+        {
+          "label": "4× (960p)",
+          "args": [
+            "--resolution=4"
+          ]
+        },
+        {
+          "label": "5× (1080p)",
+          "args": [
+            "--resolution=5"
+          ]
+        },
+        {
+          "label": "6× (1440p)",
+          "args": [
+            "--resolution=6"
+          ]
+        },
+        {
+          "label": "9× (4K)",
+          "args": [
+            "--resolution=9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fps",
+      "label": "Frame rate (experimental)",
+      "group": "Display",
+      "help": "The game draws 16.7 images a second: this adds in-between images of races, with OpenGL. The game runs at its original speed. No in-between pictures are made while Widescreen is on.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Original (off)",
+          "args": [
+            "--fps=off"
+          ]
+        },
+        {
+          "label": "The screen's refresh rate",
+          "args": [
+            "--fps=display"
+          ]
+        },
+        {
+          "label": "120 fps",
+          "args": [
+            "--fps=120"
+          ]
+        },
+        {
+          "label": "144 fps",
+          "args": [
+            "--fps=144"
+          ]
+        },
+        {
+          "label": "240 fps",
+          "args": [
+            "--fps=240"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "group": "Display",
+      "help": "Widescreen (experimental) shows more of the course in races; menus and other screens stay 4:3.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Original (4:3)",
+          "args": [
+            "--aspect=4:3"
+          ]
+        },
+        {
+          "label": "Widescreen (16:9, experimental)",
+          "args": [
+            "--aspect=16:9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "group": "Display",
+      "help": "On makes every picture wait for the screen. Off shows each picture at once, and a tear line can show.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "On",
+          "args": [
+            "--vsync=on"
+          ]
+        },
+        {
+          "label": "Off",
+          "args": [
+            "--vsync=off"
+          ]
+        },
+        {
+          "label": "Adaptive",
+          "args": [
+            "--vsync=adaptive"
+          ]
+        },
+        {
+          "label": "Variable refresh (G-SYNC, FreeSync)",
+          "args": [
+            "--vsync=vrr"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pgxp",
+      "label": "PGXP",
+      "group": "Picture",
+      "help": "Keeps the 3D steady with OpenGL: corners no longer jump between pixels and textures no longer bend.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Full (adds CPU precision and precise culling)",
+          "args": [
+            "--pgxp=full"
+          ]
+        },
+        {
+          "label": "Steady geometry and textures",
+          "args": [
+            "--pgxp=on"
+          ]
+        },
+        {
+          "label": "Steady geometry",
+          "args": [
+            "--pgxp=geometry"
+          ]
+        },
+        {
+          "label": "Off (the original wobble)",
+          "args": [
+            "--pgxp=off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "textures",
+      "label": "Texture filtering",
+      "group": "Picture",
+      "help": "How textures are drawn in the 3D.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Nearest (the original pixels)",
+          "args": [
+            "--textures=nearest"
+          ]
+        },
+        {
+          "label": "Bilinear (smooth)",
+          "args": [
+            "--textures=bilinear"
+          ]
+        },
+        {
+          "label": "Stable 3D (OpenGL)",
+          "args": [
+            "--textures=stable"
+          ]
+        },
+        {
+          "label": "xBR (smooth edges)",
+          "args": [
+            "--textures=xbr"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "label": "Screen",
+      "group": "Picture",
+      "help": "A clean picture, or the look of a television.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Clean picture",
+          "args": [
+            "--screen=raw"
+          ]
+        },
+        {
+          "label": "CRT",
+          "args": [
+            "--screen=crt"
+          ]
+        },
+        {
+          "label": "Composite",
+          "args": [
+            "--screen=composite"
+          ]
+        },
+        {
+          "label": "Trinitron",
+          "args": [
+            "--screen=trinitron"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scanlines",
+      "label": "Scanlines",
+      "group": "Picture",
+      "help": "Dark lines between the picture's lines, as on a television. F6 switches them during play.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Off",
+          "args": [
+            "--scanlines=off"
+          ]
+        },
+        {
+          "label": "On",
+          "args": [
+            "--scanlines=on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smooth",
+      "label": "Scaling to the window",
+      "group": "Picture",
+      "help": "Sharp keeps the pixels square; Smooth softens them.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Sharp",
+          "args": [
+            "--smooth=off"
+          ]
+        },
+        {
+          "label": "Smooth",
+          "args": [
+            "--smooth=on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loads",
+      "label": "Shorter loads",
+      "group": "Game",
+      "help": "On reads the game's data from memory, as fast as it can, instead of at the speed of the console's CD drive.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "On",
+          "args": [
+            "--shorter-loads=on"
+          ]
+        },
+        {
+          "label": "Off (the original CD drive)",
+          "args": [
+            "--shorter-loads=off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rumble",
+      "label": "Rumble",
+      "group": "Controls",
+      "help": "The game never used the pad motor: a controller that can rumble now shakes when your kart hits a wall, is hit, falls or boosts.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "In-game setting",
+          "args": []
+        },
+        {
+          "label": "Medium",
+          "args": [
+            "--rumble=medium"
+          ]
+        },
+        {
+          "label": "High",
+          "args": [
+            "--rumble=high"
+          ]
+        },
+        {
+          "label": "Low",
+          "args": [
+            "--rumble=low"
+          ]
+        },
+        {
+          "label": "Off",
+          "args": [
+            "--rumble=off"
           ]
         }
       ]

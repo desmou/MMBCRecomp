@@ -19,27 +19,30 @@ All of it is optional. With everything off, the game runs as it did on a PAL Pla
 
 - **Higher resolution.** OpenGL draws at 1x–32x the original resolution (4x by default).
 - **PGXP, in full.** Polygons keep their exact positions instead of snapping to whole pixels, so they
-  stop wobbling, and textures stop warping. Both are on by default. On the PGXP page, two more can be
-  turned on: CPU propagation, which keeps the precision through the game's own maths, and precise
-  culling, which decides from the exact positions which polygons face away and are hidden, so small
-  or thin polygons stop flickering out. With all four on, every polygon in
-  the attract demo was drawn from exact positions.
+  stop wobbling, and textures stop warping. Both are on by default. The launcher's **Full** PGXP
+  setting adds two more: CPU propagation, which keeps the precision through the game's own maths,
+  and precise culling, which decides from the exact positions which polygons face away and are
+  hidden, so small or thin polygons stop flickering out. With all four on, every polygon in the
+  attract demo was drawn from exact positions.
 - **Picture options.** A CRT screen model with scanlines, smoothing, texture and movie filtering,
   and post-processing (FXAA, bloom, shaders).
-- **What PSXRecomp gives every port:** a launcher with Settings and Mods pages, keys and gamepads set
-  up to your liking, save states, high-quality SPU audio, netplay, and input replays.
+- **The recomps' launcher.** The same launcher as the author's other recomps: it builds the game from
+  your disc, keeps it up to date with signed updates, and sets the game's graphics, enhancements and
+  rumble on its Graphics, Game settings and Controls pages.
+- **What PSXRecomp gives every port:** keys and gamepads set up to your liking, save states,
+  high-quality SPU audio, and input replays.
 - **Shorter loads.** The game's data files are read from a verified copy in memory instead of a
   double-speed CD drive, while the game's own loader still runs and handles every byte. Going from
   the last menu into a Versus race takes 12.8 s instead of 17.1 s; the file loads in that span
   drop from 5.2 s to under 1 s. What remains is the game's own work: decompression, screen fades
   and the pre-race intro. Music and voices still stream from the drive. Only files that match the
   original disc are served this way; anything else loads from the drive as before. On by default;
-  turn it off on the Mods page to load exactly as the original drive did.
+  turn it off on the launcher's Game settings page to load exactly as the original drive did.
 - **Rumble.** The game never used the pad motor; a controller that can rumble now shakes when your
   kart is hit by an attack, launched into the air, caught by an item or falls off, taps when it hits
   a wall or another kart, and gives a light pulse on a boost or a stalled start. In Versus mode each
-  player's own pad rumbles. It is on at Medium; the Mods page turns it off or sets Low, Medium or
-  High (60%, 100%, 130%), the same scale as the other Mega Man recomps. It only reads the game's
+  player's own pad rumbles. It is on at Medium; the launcher's Controls page turns it off or sets Low,
+  Medium or High (60%, 100%, 130%), the same scale as the other Mega Man recomps. It only reads the game's
   memory and changes nothing in the game. `MMBC_RUMBLE_LOG=1` prints each pulse to the console.
 - **Original-disc check.** The game starts only from a dump that matches the original disc, byte for
   byte.
@@ -48,15 +51,15 @@ All of it is optional. With everything off, the game runs as it did on a PAL Pla
   in-between is drawn from the game's own 3D models, trees, shadows and sky, moved part of the way
   toward the next image, which the game has already finished. It adds no input delay, and every
   original image still appears on time. The HUD changes when the original does. It needs OpenGL
-  with the render and present threads on. So far it has only been checked in a Grand Prix race;
-  turn it on from the Display group on the Mods page.
+  with the render and present threads on, which the launcher turns on with it. So far it has only
+  been checked in a Grand Prix race; choose a frame rate on the launcher's Graphics page.
 
 - **Widescreen 16:9 (experimental, off by default).** Races show more of the course to the left and
   right, at the original proportions, drawn by the game's own 3D engine rather than stretched. The
   HUD moves to the screen edges; the pause menu, the lap table and the one-player lower panel stay
   in the middle. Title, menus and the select screens stay 4:3. Checked in Grand Prix, Versus split
-  screen and Time Attack races. High Frame Rate adds no frames while this is on. Turn it on from the
-  Display group on the Mods page.
+  screen and Time Attack races. High Frame Rate adds no frames while this is on. Choose the aspect
+  ratio on the launcher's Graphics page.
 
 Details of each enhancement are in [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md).
 
@@ -82,26 +85,50 @@ on your PC from your own disc, as the other recomps in this family do.
 
 ### With the launcher (Windows x64)
 
-1. Put `Mega-Man-Battle-and-Chase-Recomp-Windows-x64.exe` in a folder of its own and start it.
+1. Download `Mega-Man-Battle-and-Chase-Recomp-Windows-x64.exe` and start it.
 2. Press **Choose disc…** and pick your disc image: the `.cue` with its `.bin` beside it, or a
    `.chd`. It must be the European disc and match the dump below exactly; another disc or a
    changed image is refused before anything is downloaded.
-3. The launcher downloads its build tools once (the `cmake-clang-v1` 1.0.14 pack, 210 MB, checked
+3. Choose **Standard** (a Start menu shortcut; memory cards and save states in your Windows profile)
+   or **Portable** (everything in one folder), and the folder.
+4. The launcher downloads its build tools once (the `cmake-clang-v1` 1.0.14 pack, 210 MB, checked
    against its SHA-256) and builds the game. On a 24-thread desktop PC the whole setup took about two
    minutes; it takes longer with fewer cores. You can also drop the disc image on the launcher to
    start straight away.
-4. Press **Play**.
+5. Press **Play**.
 
-Everything is kept in a `Data` folder beside the launcher: the game in
-`Data\Installations\<id>\SLES-00766\game`, with a checked copy of the disc beside it in `disc`,
-the build tools in `Data\Tools`, memory cards in `Data\saves`, and the last setup's output in
-`Data\logs\setup.log` (**Open log**). The tools take 0.8 GB and the installation 0.36 GB; the build
-needs about 1 GB more on the system drive while it runs. A newer launcher builds a new installation and
-carries your settings, keys and mod choices over from the last one.
+The launcher's pages set the game's own settings, so the game's menus and the launcher always agree:
 
-**RecompLauncher:** `Mega-Man-Battle-and-Chase-Recomp-v<version>-RecompLauncher.zip` holds the same
-launcher with `recomplauncher.json`. RecompLauncher asks for the disc, runs the same build and
-then starts the game, and keeps its files in its own data folder.
+| Page | Settings |
+| --- | --- |
+| Graphics: Display | Window mode, renderer (OpenGL or software), resolution (1× to 9×, or the window's), frame rate (experimental), aspect ratio (widescreen, experimental), VSync |
+| Graphics: Picture | PGXP (off, geometry, geometry and textures, or full), texture filtering, screen look (clean, CRT, composite, Trinitron), scanlines, sharp or smooth scaling |
+| Game settings | Shorter loads; the memory card folder; the keys used during play |
+| Controls | Rumble; **Edit keys…** opens `keybinds.ini` |
+| Build & updates | The installation folder, update checks, the game folder, the setup log and the setup guide |
+
+The launcher checks for a new version once a day (**Check for Updates…** on the Build & updates
+page) and installs only releases signed with the project's key. A new version builds the game
+again from the copy of your disc that the installation kept, and keeps your settings.
+
+Where things are kept:
+
+| | Standard | Portable |
+| --- | --- | --- |
+| Launcher | `%LOCALAPPDATA%\Programs\Mega Man Battle & Chase Recomp\<build>` (the folder you chose) | the folder you chose |
+| Game, with its checked disc copy and its settings | `Data\Installations\<id>\SLES-00766` beside the numbered launcher folders | `Data\Installations\<id>\SLES-00766` |
+| Memory cards and save states | `%APPDATA%\Mega Man Battle & Chase Recomp\Memory Cards` | `Data\Memory Cards` |
+| Build tools (0.8 GB) | `Data\Tools` | `Data\Tools` |
+
+The installation takes 0.36 GB, and the build needs about 1 GB more on the system drive while it
+runs. From 0.1.0, put the new launcher in the old launcher's folder and open it: it carries on there
+as a Portable installation, builds the new version from the old installation's disc copy, and moves
+`Data\saves` to `Data\Memory Cards`.
+
+**RecompLauncher:** `Mega-Man-Battle-and-Chase-Recomp-v<version>-Windows-x64.zip` holds the same
+launcher with `recomplauncher.json`. RecompLauncher asks for the disc, runs the same build, keeps the
+files in its own data folder and starts the game; its Settings page offers the same choices as the
+launcher's pages.
 
 ### Building it yourself
 
@@ -138,8 +165,8 @@ build/release/Mega_Man_-_Battle___Chase.exe --no-launcher --disc "disc/Mega Man 
 | Start, Select | Enter, Right Shift | Start, Back |
 
 The keyboard column is the default `keybinds.ini`; the gamepad column is the usual layout and has not
-been checked button by button. Keys and buttons are changed on the launcher's Controls page, or in
-`keybinds.ini` beside the game.
+been checked button by button. Keys and buttons are changed in `keybinds.ini` beside the game:
+**Edit keys…** on the launcher's Controls page opens it.
 
 ## Status
 
@@ -154,10 +181,14 @@ been checked button by button. Keys and buttons are changed on the launcher's Co
 
 ## Saves and removal
 
-With the launcher, memory cards are `Data\saves\card1.mcd` and `card2.mcd`; settings
-(`settings.toml`), keys (`keybinds.ini`) and mod choices (`mods\state.toml`) are beside the game in
-its installation folder. Deleting the launcher's folder removes everything. RecompLauncher keeps the
-same files in its own data folder.
+With the launcher, memory cards are `card1.mcd` and `card2.mcd` in the `Memory Cards` folder
+(**Open saves folder** on the Game settings page), with the save states; settings
+(`settings.toml`), keys (`keybinds.ini`) and enhancement choices (`mods\state.toml`) are beside the
+game in its installation folder (**Open game folder** on the Build & updates page). Deleting a
+Portable folder removes everything. A Standard installation is removed by deleting its folder, its
+Start menu shortcut, `%APPDATA%\Mega Man Battle & Chase Recomp` and the registry key
+`HKEY_CURRENT_USER\Software\Mega Man Battle & Chase Recomp`. RecompLauncher keeps the same files in
+its own data folder.
 
 In a build of your own, memory cards are in `saves/` beside the game (or where `--memcard-dir`
 points), and the settings files are beside the game in `build/release/`. Deleting the folder removes

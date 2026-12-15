@@ -8,23 +8,36 @@ MMX8Recomp, CSSRecomp). The owner chose this model on 2026-12-15.
 
 | File | What it does |
 | --- | --- |
-| `release/source_bundle.py` | Lists the public source: the title's own files as git tracks them, and `psxrecomp/` and `recomp-ui/` at their pinned commits less what a build does not read (documentation, tests, fixtures, CI). It adds the one dependency archive the build would otherwise download (libwebp, from PSXRecomp's own pin in `third_party/deps.manifest`, checked against its SHA-256). It refuses any disc, save or program file in the title's tree, and writes `SOURCE_MANIFEST.txt` with every file's SHA-256 and the commits. |
-| `launcher/Launcher.cpp` | The launcher: a small Win32 window (choose disc, progress, Play, Open log, Open folder; a disc image dropped on the exe starts the build at once) and the RecompLauncher commands `--prepare-content --game=PATH` and `--play`. Play in the window opens the game's own launcher (Settings, Mods, Controls) with the disc chosen; `--play` starts the game directly with `--no-launcher` and passes its other arguments on. It carries the source ZIP and the setup worker as resources 201 and 202. |
-| `scripts/prepare_windows.ps1` | The setup worker. It checks the disc image, fetches the build tools, unpacks the source into a short work folder, runs `build_game.py`, carries settings over from the last installation, writes `ready`, and deletes the work folder. |
+| `release/source_bundle.py` | Lists the source the game is built from: the title's own files as git tracks them, less the launcher and release tooling (`release/`), the documents (`docs/`, `README.md`) and `recomplauncher.json`, which the build does not read; and `psxrecomp/` and `recomp-ui/` at their pinned commits less what a build does not read (documentation, tests, fixtures, CI). It adds the one dependency archive the build would otherwise download (libwebp, from PSXRecomp's own pin in `third_party/deps.manifest`, checked against its SHA-256). It refuses any disc, save or program file in the title's tree, and writes `SOURCE_MANIFEST.txt` with every file's SHA-256 and the commits. |
+| `release/LauncherWin.cpp` | The launcher, the same as the author's other recomps': Home, Graphics (Display, Picture), Game settings, Controls and Build & updates pages, drawn by `LauncherView.cpp`. Its settings are the game's own files in the installation's `game\` folder: `[video]` in `settings.toml` and the title's mods in `mods\state.toml`, edited a key at a time so every other line stays. Play starts the game with `--no-launcher`, the installation's disc copy and `--memcard-dir <Memory Cards>`. For RecompLauncher it answers `--prepare-content --game=PATH` and `--play` with launch options (`--fullscreen`/`--windowed` for one run; `--renderer=`, `--resolution=`, `--fps=`, `--aspect=`, `--vsync=`, `--pgxp=`, `--textures=`, `--screen=`, `--scanlines=`, `--smooth=`, `--shorter-loads=`, `--rumble=` saved to the same files). |
+| `release/WindowsBundle.cpp`, `release/install_windows.ps1` | Unpack the launcher's support files and install it: Standard (a numbered folder per launcher build under the chosen folder, a Start menu shortcut, `HKCU\Software\Mega Man Battle & Chase Recomp`, memory cards in `%APPDATA%`) or Portable (`portable.txt`; everything in one folder). A folder of release 0.1.0 (a `Data\Installations` beside the launcher) carries on as Portable. |
+| `release/WindowsUpdates.cpp`, `release/update_tools.py` | Launcher updates through WinSparkle 0.9.4: a check once a day in a separate process, an `appcast.xml` feed at the latest release, and Ed25519 signatures checked against `release/update-public-key.txt`. |
+| `scripts/prepare_windows.ps1` | The setup worker. It checks the disc image, fetches the build tools, unpacks the source into a short work folder, runs `build_game.py`, carries `settings.toml`, `keybinds.ini`, `input.ini` and `mods\state.toml` over from the last installation (or from the one it rebuilds), writes `ready`, and deletes the work folder. |
 | `scripts/build_game.py` | Runs PSXRecomp's own `title.py build --mode release` with only the tool pack on `PATH` and with home, temporary and cache folders inside the work folder. It then copies the runtime payload into the installation. |
-| `release/package.py` | Builds the source ZIP, checks it against its manifest, compiles the launcher with the tool pack's clang and `windres`, and checks that the finished launcher holds the ZIP byte for byte. It writes `dist/` (launcher, RecompLauncher ZIP, a `.sha256` for each) and keeps `recomplauncher.json`'s `done` paths in step with the installation id. |
+| `release/package.py` | Builds the source ZIP and checks it against its manifest, compiles the launcher with the tool pack's clang and `windres`, embeds the support files (resource 201: the source ZIP, the worker, the default keys, the documents, the notices and `WinSparkle.dll`), the installer (202) and the update channel (203), reads them back from the finished exe, and writes `dist/<version>-<id>/`: the launcher, the RecompLauncher ZIP and `SHA256SUMS`. It keeps `recomplauncher.json`'s `done` paths in step with the installation id. |
+| `release/check_release.py` | Checks a release folder before it is published: the file names, the ZIP's contents, `SHA256SUMS`, `appcast.xml`, and the RecompLauncher catalog pattern in `release/launcher-catalogs.json`. |
 
 ## Making a release
 
-1. Commit everything. `release/package.py` refuses uncommitted changes, in the title or in the
+1. Set `release/version.txt` to the next build number and version, and write
+   `release/notes-<version>.md` (its text before "Download" is what the update dialog shows).
+2. Commit everything. `release/package.py` refuses uncommitted changes, in the title or in the
    frameworks.
-2. Run `python release/package.py`. It writes `dist/` and updates the installation id in
-   `recomplauncher.json`.
-3. Commit `recomplauncher.json`. The source records the last commit that changed the source, and
-   this file is not part of it, so that commit leaves the id as it is. Running the packager again
-   gives the same source ZIP and the same launcher, byte for byte (the linker writes no build
-   time), so anyone can check a published launcher against its commit.
-4. Publish the files in `dist/` as the release for `VERSION`.
+3. Run `python release/package.py`. It writes `dist/<version>-<id>/` and updates the installation id
+   in `recomplauncher.json`; commit that file. It is not part of the source, so that commit leaves
+   the id as it is. Running the packager again gives the same source ZIP and the same launcher,
+   byte for byte (the linker writes no build time), so anyone can check a published launcher
+   against its commit.
+4. Run `python release/update_tools.py sign dist/<folder>`. It signs the launcher with the private
+   key (`%USERPROFILE%\.config\mmbc-recomp\update-signing.key`, never committed), checks the
+   signature against the committed public key and writes `appcast.xml`.
+5. Run `python release/check_release.py dist/<folder>`.
+6. Publish the four files of the folder as the release `v<version>`, titled "Mega Man Battle & Chase
+   Recomp v<version>", with the release notes. Older launchers read `appcast.xml` from the latest
+   release.
+
+The update key is the only copy: keep a backup of it. Without it, players' launchers cannot accept
+another update.
 
 ## On the player's PC
 
@@ -46,17 +59,18 @@ MMX8Recomp, CSSRecomp). The owner chose this model on 2026-12-15.
    SCPH-1001 BIOS from a retail image that a player does not have. git is not installed, so a
    stand-in `git.exe` answers `rev-parse` with the title commit from `SOURCE_MANIFEST.txt`.
 4. **Installation.** `Installations\<id>\SLES-00766\` holds `game\` and `disc\` (the checked
-   copy of the disc that the game reads), then `ready`. `game\` holds what PSXRecomp's own
+   copy of the disc that the game reads, and that a launcher update builds from), then `ready`. `game\` holds what PSXRecomp's own
    release staging takes: the executable, `game.toml`, `psx_game_version.txt`, `assets\`,
    OpenBIOS, `mods\`, the controls files and the license notices. `<id>` is the first 16 hex
    digits of the source ZIP's SHA-256, so every launcher version builds its own installation.
    `settings.toml`, `keybinds.ini`, `input.ini` and `mods\state.toml` are copied from the newest
    earlier installation.
 
-The standalone launcher keeps everything in `Data\` beside itself. Under RecompLauncher
-(`RECOMPLAUNCHER=1` or `RECOMPLAUNCHER_DATA=<folder>`) the tools go to `cache\tools`, the
-unpacked support files to `cache\support\<id>`, and installations, saves and logs to the data
-folder.
+A Standard installation keeps the game, the tools and the logs in `Data\` beside its numbered
+launcher folders, and the memory cards in `%APPDATA%\Mega Man Battle & Chase Recomp\Memory Cards`.
+A Portable one keeps all of it in `Data\` beside itself. Under RecompLauncher (`RECOMPLAUNCHER=1` or
+`RECOMPLAUNCHER_DATA=<folder>`) the tools go to `cache\tools`, the unpacked support files to
+`cache\support\<id>`, and installations, memory cards and logs to the data folder.
 
 ## Where this differs from PSXRecomp
 
@@ -69,28 +83,35 @@ build`. `packaging/release.toml` stays for developer builds and is not used for 
 
 ## Checks
 
-Run on 2026-12-15 on the development PC (Windows 11, i9-12900K, 24 threads). RecompLauncher
-mode was run with its environment variables (`RECOMPLAUNCHER=1`, `RECOMPLAUNCHER_DATA`), not
-from RecompLauncher itself.
+Run on the development PC (Windows 11, i9-12900K, 24 threads). RecompLauncher mode was run with its
+environment variables (`RECOMPLAUNCHER=1`, `RECOMPLAUNCHER_DATA`), not from RecompLauncher itself.
+
+Release 0.1.0 (2026-12-15):
 
 | Check | Result |
 | --- | --- |
 | Clean-room build of the exported source, with only the pack's tools | Compiled in 1.2 minutes (23 jobs). The game booted on OpenBIOS from the PAL disc with OpenGL at 4x and ran 5,250 frames with no errors in its log. |
 | `--prepare-content` from an empty data folder | Disc checked, pack downloaded and checked, game built and installed in 117 s. Both `done` files are there, the work folder is gone, and the pack was the only download. |
-| `--play` | Started `game\Mega_Man_-_Battle___Chase.exe` with the installation's disc copy, `--memcard-dir <data>\saves` and the forwarded `--renderer opengl`. It ran 1,575 frames and wrote its memory cards to `<data>\saves`. |
 | The Japanese disc offered instead | Refused at once: `wrong-input game … its track is 650880720 bytes, not 339243072`, exit code 3, before any download. |
-| A data folder whose path is 141 characters long | Refused at once with the path-length message, before any download. The first version of the worker failed there while unpacking the pack. |
-| Standalone launcher, `--prepare-content` in an empty folder | Built into `Data\` beside the exe in 124 s. |
-| Standalone window | Captured with nothing built, during a build started by a dropped disc image (status from the log, bar moving, buttons disabled), and when done (Play enabled). That build was a new launcher version: it carried `settings.toml` and `keybinds.ini` over from the older installation. |
-| Packaging | The source ZIP matches its manifest file by file, holds no disc, save or program file from the title's tree, and sits in the launcher byte for byte. |
+| A data folder whose path is 141 characters long | Refused at once with the path-length message, before any download. |
+
+Release 0.2.0, the new launcher (2026-12-15):
+
+| Check | Result |
+| --- | --- |
+| Upgrade from 0.1.0 | The new launcher, put in a 0.1.0 folder, became a Portable installation, found the 0.1.0 build, rebuilt from its disc copy without asking, carried `settings.toml`, and moved `Data\saves` to `Data\Memory Cards` on Play. |
+| Settings pages | Every control of the Display, Picture, Game settings and Controls pages, changed in the window, wrote the expected key to `settings.toml` or `mods\state.toml` (and back), leaving the other lines as they were. The values were shown again by a new launcher session. |
+| Play | The game started with the launcher's settings; its log shows OpenGL, 4x, the CRT model, and high frame rate active at 144 with the render and present threads. It wrote its memory cards to `Memory Cards`. |
+| RecompLauncher `--prepare-content` | Built from the disc into an empty data folder; both `done` files there, exit code 0. |
+| RecompLauncher `--play` with launch options | `--windowed --renderer opengl --resolution=3 --fps=120 --aspect=16:9 --vsync=off --pgxp=full --textures=xbr --screen=composite --scanlines=on --smooth=off --shorter-loads=off --rumble=low` were written to the game's files; its log shows 3x, widescreen and high frame rate active. Closing the game window returned exit code 0. |
+| Standard installation | `--install Standard` made the numbered folder, the Start menu shortcut and the registry key; the game built beside it, and Play put the memory cards in `%APPDATA%`. All of it was removed afterwards. |
+| Update | A launcher built for a loopback feed and a test key found a signed 0.2.1 in `appcast.xml`, downloaded it, checked its signature, closed, and `--apply-update` reinstalled the Portable folder and opened the new launcher. The project key signed and verified a release folder; `check_release.py` passed it. |
+| Packaging | The source ZIP matches its manifest file by file and holds no disc, save or program file; the linked exe holds the support ZIP, the installer and the update channel byte for byte, and the drawn icon. |
 
 ## Not yet done
 
 - Linux. The pack exists for Linux x64 (833 MB), but there is no worker or launcher build for it yet.
-- Signed updates. A release is checked only by its `.sha256` files.
-- The launcher window has not been used by hand, and its Play button has not been pressed (it
-  opens a visible game window). The runtime supports that route: a `--disc` on the command line
-  seeds its launcher's disc.
-- RecompLauncher itself has not run the manifest; only its environment was reproduced.
+- RecompLauncher itself has not run the manifest; only its environment was reproduced. The
+  `mmbcrecomp` catalog entry does not exist yet (`release/launcher-catalogs.json`).
 - PSXRecomp's PGO training and the title's cached overlay code are not used, because the
   player's build has neither. The game has no code overlays, so only PGO's speed gain is lost.

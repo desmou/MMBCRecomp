@@ -1,0 +1,11 @@
+{
+  "about": "The catalog entries that pick this project's release files. The live values are kept by each catalog, not by this repository: this file records what the release is checked against (release/check_release.py), and a change here changes no catalog. status: live means the catalog uses the pattern now; planned means the pattern is proposed and not yet in the catalog.",
+  "recomplauncher": {
+    "entry": "mmbcrecomp",
+    "catalog": "https://recomplauncher.com/pc-catalog.json",
+    "matching": "assets.<system> is a file name pattern: * any run of characters, ? one, letter case ignored (src-tauri/src/assets.rs wild() in elripalda/RecompLauncher).",
+    "assets": {
+      "windows-x64": {"pattern": "Mega-Man-Battle-and-Chase-Recomp-*-Windows-x64.zip", "status": "planned"}
+    }
+  }
+}
