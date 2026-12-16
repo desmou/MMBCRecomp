@@ -13,9 +13,12 @@ MMX8Recomp, CSSRecomp). The owner chose this model on 2026-12-15.
 | `release/WindowsBundle.cpp`, `release/install_windows.ps1` | Unpack the launcher's support files and install it: Standard (a numbered folder per launcher build under the chosen folder, a Start menu shortcut, `HKCU\Software\Mega Man Battle & Chase Recomp`, memory cards in `%APPDATA%`) or Portable (`portable.txt`; everything in one folder). A folder of release 0.1.0 (a `Data\Installations` beside the launcher) carries on as Portable. |
 | `release/WindowsUpdates.cpp`, `release/update_tools.py` | Launcher updates through WinSparkle 0.9.4: a check once a day in a separate process, an `appcast.xml` feed at the latest release, and Ed25519 signatures checked against `release/update-public-key.txt`. |
 | `scripts/prepare_windows.ps1` | The setup worker. It checks the disc image, fetches the build tools, unpacks the source into a short work folder, runs `build_game.py`, carries `settings.toml`, `keybinds.ini`, `input.ini` and `mods\state.toml` over from the last installation (or from the one it rebuilds), writes `ready`, and deletes the work folder. |
-| `scripts/build_game.py` | Runs PSXRecomp's own `title.py build --mode release` with only the tool pack on `PATH` and with home, temporary and cache folders inside the work folder. It then copies the runtime payload into the installation. |
-| `release/package.py` | Builds the source ZIP and checks it against its manifest, compiles the launcher with the tool pack's clang and `windres`, embeds the support files (resource 201: the source ZIP, the worker, the default keys, the documents, the notices and `WinSparkle.dll`), the installer (202) and the update channel (203), reads them back from the finished exe, and writes `dist/<version>-<id>/`: the launcher, the RecompLauncher ZIP and `SHA256SUMS`. It keeps `recomplauncher.json`'s `done` paths in step with the installation id. |
-| `release/check_release.py` | Checks a release folder before it is published: the file names, the ZIP's contents, `SHA256SUMS`, `appcast.xml`, and the RecompLauncher catalog pattern in `release/launcher-catalogs.json`. |
+| `scripts/build_game.py` | Runs PSXRecomp's own `title.py build --mode release` with only the tool pack on `PATH` (and, on Linux, the system's `/usr/bin` and `/bin` after it, for the shell and file commands) and with home, temporary and cache folders inside the work folder. It then copies the runtime payload into the installation. The same script builds on Windows and on Linux. |
+| `release/launcher_linux.sh` | The Linux launcher, a script in the archive's top folder (`mega-man-battle-and-chase-recomp`): `setup <disc> [--portable]`, `play` (the default), `rebuild`, `verify`, `check`, `keys`, `folders` and `shortcut`, and for RecompLauncher the same `--prepare-content --game=PATH` and `--play` with launch options as the Windows launcher. The installation id is the same digest of `source.zip`, so Windows, Linux and RecompLauncher use the same folder names. Player data is in `~/.local/share/mega-man-battle-and-chase-recomp` (`Data/` beside a portable launcher, RecompLauncher's `{data}` under it), the build tools in `~/.cache/mega-man-battle-and-chase-recomp/tools` (`Data/Tools`, `{data}/cache/tools`). |
+| `release/game_settings.py` | The Linux launcher's settings helper: the Windows launcher's settings code (`Toml`, `parse_settings`, `save_settings` and the launch options of `managed_play`) in Python, so `--play` options land in the same keys of `settings.toml` and `mods/state.toml`. A first start sets the internal resolution for the screen (`xrandr`), as on Windows. |
+| `scripts/prepare_linux.sh` | The Linux setup worker, step for step the Windows one: the same disc check (with `sha1sum`), the Linux build of the same pack (below), the source unpacked into a work folder beside the installation, `build_game.py` with the pack's Python, the same carried files, `ready`, and the work folder deleted. Exit code 3 and `wrong-input game <reason>` for a wrong disc. |
+| `release/package.py` | Builds the source ZIP and checks it against its manifest, compiles the launcher with the tool pack's clang and `windres`, embeds the support files (resource 201: the source ZIP, the worker, the default keys, the documents, the notices and `WinSparkle.dll`), the installer (202) and the update channel (203), reads them back from the finished exe, writes the Linux archive (the Linux launcher, its icon, `recomplauncher.json`, and under `Source/` the same `source.zip`, the Linux worker, the settings helper, the default keys and the documents) and reads it back, and writes `dist/<version>-<id>/`: the launcher, the RecompLauncher ZIP, the Linux archive and `SHA256SUMS`. It keeps `recomplauncher.json`'s `done` paths in step with the installation id. `--linux-only` writes just the Linux archive, with no compiler. |
+| `release/check_release.py` | Checks a release folder before it is published: the file names, the packages' contents (the Windows ZIP's launcher; the Linux archive's executable launcher and worker, and that its `source.zip` builds the installation `recomplauncher.json` names), `SHA256SUMS`, `appcast.xml`, and the RecompLauncher catalog patterns in `release/launcher-catalogs.json`. |
 
 ## Making a release
 
@@ -32,7 +35,7 @@ MMX8Recomp, CSSRecomp). The owner chose this model on 2026-12-15.
    key (`%USERPROFILE%\.config\mmbc-recomp\update-signing.key`, never committed), checks the
    signature against the committed public key and writes `appcast.xml`.
 5. Run `python release/check_release.py dist/<folder>`.
-6. Publish the four files of the folder as the release `v<version>`, titled "Mega Man Battle & Chase
+6. Publish the five files of the folder as the release `v<version>`, titled "Mega Man Battle & Chase
    Recomp v<version>", with the release notes. Older launchers read `appcast.xml` from the latest
    release.
 
@@ -72,6 +75,22 @@ A Portable one keeps all of it in `Data\` beside itself. Under RecompLauncher (`
 `RECOMPLAUNCHER_DATA=<folder>`) the tools go to `cache\tools`, the unpacked support files to
 `cache\support\<id>`, and installations, memory cards and logs to the data folder.
 
+### On Linux
+
+The same steps, with these differences. **Tools:** the `cmake-clang-v1` pack 1.0.14 for Linux x64 (LLVM
+clang and lld 22.1.8 with an Ubuntu 22.04 build sysroot, CMake 3.31.12, Ninja 1.13.2, SDL3 3.4.10 and
+zlib as static libraries, Python 3.12.13), from
+`https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/download/v1.0.14/cmake-clang-v1-linux-x64.zip`,
+833,435,449 bytes, SHA-256 `597c8d343a3cf02ba6f6b2ae7cf6fe2fef125dde8feff62a144e8dd3da3d484e`,
+2.5 GB unpacked. The pack's clang compiles against its own sysroot and never reads `/usr/include`, so
+no compiler or development package of the system takes part; the build's environment also hides
+the system's `pkg-config` files. The player needs only `curl` or `wget`, `unzip` (or Python 3) and
+glibc 2.35 (the pack's clang and lld need 2.34; the game is linked against the sysroot's 2.35).
+**Build:** in `Installations/<id>/work` (Linux has no path-length limit), deleted afterwards. git is
+not installed in the build's `PATH` either, so a stand-in `git` answers `rev-parse` as on Windows.
+**Game:** `Mega_Man_-_Battle___Chase`, which links SDL3 statically and loads the system's OpenGL, X11
+or Wayland, and sound libraries at run time.
+
 ## Where this differs from PSXRecomp
 
 PSXRecomp's own release packager (`psxrecomp/tools/package_title_release.py`, configured by
@@ -108,9 +127,23 @@ Release 0.2.0, the new launcher (2026-12-15):
 | Update | A launcher built for a loopback feed and a test key found a signed 0.2.1 in `appcast.xml`, downloaded it, checked its signature, closed, and `--apply-update` reinstalled the Portable folder and opened the new launcher. The project key signed and verified a release folder; `check_release.py` passed it. |
 | Packaging | The source ZIP matches its manifest file by file and holds no disc, save or program file; the linked exe holds the support ZIP, the installer and the update channel byte for byte, and the drawn icon. |
 
+Release 0.2.1, the Linux version (2026-12-16), under WSL 2 on the same PC (Ubuntu 24.04, glibc 2.39,
+Mesa llvmpipe OpenGL 4.5 through WSLg), from the packaged archive unpacked in the Linux file system:
+
+| Check | Result |
+| --- | --- |
+| The Japanese disc, and a `.bin` instead of its `.cue` | Refused at once, before any download, with the same reasons as on Windows; under RecompLauncher (`--prepare-content`) with `wrong-input game …` and exit code 3. |
+| `setup --portable` from an empty folder | Disc checked, pack downloaded and checked (`checksum ok`), unpacked, game built (1.2 minutes) and installed in 2 m 48 s; the work folder is gone, and the applications menu entry starts the portable copy. |
+| `verify` | The game booted on OpenBIOS from the PAL disc, reached the game's own code at picture 1,031 and stopped by itself at 2,000, with no error. |
+| Play | The game opened its window and showed the attract demo in 3D at 5x (picked for the screen), with its memory cards in `Memory Cards`. |
+| RecompLauncher `--prepare-content`, then `--play` with launch options | Built from the disc into an empty data folder; both `done` files there. Every launch option of `recomplauncher.json` was written to `settings.toml` or `mods/state.toml` as the Windows launcher writes it, and the game's log shows 3x, widescreen and high frame rate at 120 in effect. Big Picture's fullscreen for one run, and putting it back afterwards, were checked with the settings helper alone. |
+| Upgrade and `rebuild` | With an earlier installation id in `Installations`, `play` built the new one from its disc copy, carried `settings.toml` and removed the old one; `rebuild` built it again and kept the settings. |
+
 ## Not yet done
 
-- Linux. The pack exists for Linux x64 (833 MB), but there is no worker or launcher build for it yet.
+- Linux on a Linux PC, a Steam Deck, another distribution or a graphics driver other than WSLg's,
+  and with a controller. RecompLauncher's Linux build has not run the manifest; only its
+  environment was reproduced, as on Windows.
 - RecompLauncher itself has not run the manifest; only its environment was reproduced. The
   `mmbcrecomp` catalog entry does not exist yet (`release/launcher-catalogs.json`).
 - PSXRecomp's PGO training and the title's cached overlay code are not used, because the

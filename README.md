@@ -81,7 +81,8 @@ release are different programs and are not what this is made from.
 ## Playing
 
 The release contains none of the game. Its launcher carries this port's source and builds the game
-on your PC from your own disc, as the other recomps in this family do.
+on your PC from your own disc, as the other recomps in this family do. Windows x64 is the main
+platform; an experimental [Linux version](#on-linux-x64-experimental) builds the game the same way.
 
 ### With the launcher (Windows x64)
 
@@ -126,9 +127,42 @@ as a Portable installation, builds the new version from the old installation's d
 `Data\saves` to `Data\Memory Cards`.
 
 **RecompLauncher:** `Mega-Man-Battle-and-Chase-Recomp-v<version>-Windows-x64.zip` holds the same
-launcher with `recomplauncher.json`. RecompLauncher asks for the disc, runs the same build, keeps the
-files in its own data folder and starts the game; its Settings page offers the same choices as the
-launcher's pages.
+launcher with `recomplauncher.json`, and the Linux archive carries the same file. RecompLauncher asks
+for the disc, runs the same build, keeps the files in its own data folder and starts the game; its
+Settings page offers the same choices as the launcher's pages.
+
+### On Linux x64 (experimental)
+
+The Linux version has no window of its own yet: it is set up and started from a terminal or the
+applications menu, and the game's own menu (F1) changes its settings. It needs an x64 PC with glibc
+2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36, SteamOS 3 or later), an OpenGL 3.3 driver,
+`curl` (or `wget`) and `unzip`, and about 4 GB free beyond your disc image. No compiler or
+development package is needed: setup downloads the Linux build of the same `cmake-clang-v1` 1.0.14
+pack the Windows launcher uses (830 MB; clang with its own build sysroot, CMake, Ninja, SDL3 and
+Python), checks it against its SHA-256, and builds with it alone.
+
+Unpack **Mega-Man-Battle-and-Chase-Recomp-vX.Y.Z-Linux-x64.tar.gz** and run, in the unpacked folder:
+
+```sh
+./mega-man-battle-and-chase-recomp setup "/path/to/Mega Man - Battle & Chase (Europe).cue"
+./mega-man-battle-and-chase-recomp
+```
+
+Setup checks the disc as on Windows (another disc or a changed image is refused before anything is
+downloaded), builds the game and adds **Mega Man Battle & Chase Recomp** to the applications menu.
+`--portable` keeps the game, the build tools and the memory cards in a `Data` folder beside the
+launcher. The second command starts the game; it takes the same settings as RecompLauncher, kept for
+later starts (`--resolution=5`, `--fps=144`, `--aspect=16:9`, `--rumble=high` and so on; `--fullscreen`
+and `--windowed` apply to that start only). `./mega-man-battle-and-chase-recomp help` lists the other
+commands: `rebuild`, `verify` (a 2,000-picture run without a window), `check`, `keys`, `folders` and
+`shortcut`. A new version of the launcher builds the game again from the disc copy the installation
+kept, and keeps your settings.
+
+| | Linux | Linux, portable |
+| --- | --- | --- |
+| Game, with its checked disc copy and its settings | `~/.local/share/mega-man-battle-and-chase-recomp/Installations/<id>/SLES-00766` | `Data/Installations/<id>/SLES-00766` |
+| Memory cards and save states | `~/.local/share/mega-man-battle-and-chase-recomp/Memory Cards` | `Data/Memory Cards` |
+| Build tools (2.5 GB, safe to delete after setup) | `~/.cache/mega-man-battle-and-chase-recomp/tools` | `Data/Tools` |
 
 ### Building it yourself
 
@@ -189,6 +223,10 @@ Portable folder removes everything. A Standard installation is removed by deleti
 Start menu shortcut, `%APPDATA%\Mega Man Battle & Chase Recomp` and the registry key
 `HKEY_CURRENT_USER\Software\Mega Man Battle & Chase Recomp`. RecompLauncher keeps the same files in
 its own data folder.
+
+On Linux, deleting `~/.local/share/mega-man-battle-and-chase-recomp`,
+`~/.cache/mega-man-battle-and-chase-recomp` and the menu entry (`./mega-man-battle-and-chase-recomp
+shortcut --remove`) removes everything; a portable folder is deleted as a whole.
 
 In a build of your own, memory cards are in `saves/` beside the game (or where `--memcard-dir`
 points), and the settings files are beside the game in `build/release/`. Deleting the folder removes
