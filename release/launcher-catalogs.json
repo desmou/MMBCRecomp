@@ -3,9 +3,10 @@
   "recomplauncher": {
     "entry": "mmbcrecomp",
     "catalog": "https://recomplauncher.com/pc-catalog.json",
-    "matching": "assets.<system> is a file name pattern: * any run of characters, ? one, letter case ignored (src-tauri/src/assets.rs wild() in elripalda/RecompLauncher).",
+    "matching": "assets.<system> is a file name pattern: * any run of characters, ? one, letter case ignored (src-tauri/src/assets.rs wild() in elripalda/RecompLauncher). With no pattern for Linux, the launcher still installs a release file whose name says Linux.",
     "assets": {
-      "windows-x64": {"pattern": "Mega-Man-Battle-and-Chase-Recomp-*-Windows-x64.zip", "status": "planned"}
+      "windows-x64": {"pattern": "Mega-Man-Battle-and-Chase-Recomp-*-Windows-x64.zip", "status": "planned"},
+      "linux-x64": {"pattern": "Mega-Man-Battle-and-Chase-Recomp-*-Linux-x64.tar.gz", "status": "planned"}
     }
   }
 }

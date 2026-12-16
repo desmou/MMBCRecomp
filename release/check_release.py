@@ -1,12 +1,14 @@
 """Check a release folder before it is published: the files the packager actually wrote, not a list of expected names.
 
-  python release/check_release.py dist/<release folder> [--live]
+  python release/check_release.py dist/<release folder> [--platforms windows-x64,linux-x64] [--live]
 
-Fails, with one line per problem, when a file is not one of the release's kinds, when there is not exactly one Windows
-package or it has the wrong extension, when the package is not a valid archive or lacks the program or
-recomplauncher.json a launcher starts, when SHA256SUMS or appcast.xml disagree with the files, or when a catalog pattern
-in release/launcher-catalogs.json matches no package or several. --live also reads the live catalogs and reports how they would pick from this folder; that
-report never changes the result, since this repository does not keep those catalogs.
+Fails, with one line per problem, when a file is not one of the release's kinds, when a supported system and processor
+does not have exactly one package or has one with the wrong extension, when a package is not a valid archive or lacks the
+program or recomplauncher.json a launcher starts, when a Linux program is not executable, when the Linux archive's
+source.zip would build another installation than recomplauncher.json names, when SHA256SUMS or appcast.xml disagree with
+the files, or when a catalog pattern in release/launcher-catalogs.json matches no package, several, or the package of
+another system. --live also reads the live catalogs and reports how they would pick from this folder; that report never
+changes the result, since this repository does not keep those catalogs.
 """
 import argparse
 import hashlib
@@ -29,6 +31,7 @@ PROJECT = "Mega-Man-Battle-and-Chase-Recomp"
 # Catalog packages, one per system and processor, named PROJECT-v<version>-<System>-<processor>.<extension>.
 PLATFORMS = {
     "windows-x64": {"os": "windows", "label": "Windows-x64", "extension": "zip", "program": package.WINDOWS_EXE},
+    "linux-x64": {"os": "linux", "label": "Linux-x64", "extension": "tar.gz", "program": package.LINUX_LAUNCHER},
 }
 PACKAGE = re.compile(rf"^{PROJECT}-v(?P<version>[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?)-(?P<label>[A-Za-z]+-[A-Za-z0-9_]+)"
                      r"\.(?P<extension>zip|tar\.gz|tar\.xz|tar\.zst|7z|AppImage)$")
@@ -37,6 +40,9 @@ PACKAGE = re.compile(rf"^{PROJECT}-v(?P<version>[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-
 STANDALONE = package.WINDOWS_EXE
 SUMS, FEED = "SHA256SUMS", "appcast.xml"
 WINDOWS_PROGRAM = (".exe", ".cmd", ".bat")
+# What the Linux launcher and its worker run after the archive is unpacked, below its one top folder.
+LINUX_EXECUTABLES = (package.LINUX_LAUNCHER, "Source/scripts/prepare_linux.sh")
+LINUX_FILES = ("icon.png", "Source/game_settings.py", "Source/keybinds.ini")
 
 
 def wild(pattern, name):
@@ -158,12 +164,26 @@ def check_package(folder, name, platform, problems):
             manifest = json.loads(raw)
         except ValueError as exc:
             problems.append(f"{name}: recomplauncher.json does not parse ({exc})")
-    binary = need(spec["program"])
-    if binary is not None:
-        try:
-            package.check_windows_launcher(binary)
-        except ValueError as exc:
-            problems.append(f"{name}: {spec['program']}: {exc}")
+    if spec["os"] == "windows":
+        binary = need(spec["program"])
+        if binary is not None:
+            try:
+                package.check_windows_launcher(binary)
+            except ValueError as exc:
+                problems.append(f"{name}: {spec['program']}: {exc}")
+    else:
+        for path in LINUX_EXECUTABLES:
+            need(path, executable=True)
+        for path in LINUX_FILES:
+            need(path)
+        # The installation is named after source.zip's digest: it must be the one recomplauncher.json's done paths name.
+        source = need("Source/source.zip")
+        if source is not None and manifest is not None:
+            done = " ".join(manifest.get("prepare", {}).get("done", []))
+            install_id = hashlib.sha256(source).hexdigest()[:16]
+            if f"/Installations/{install_id}/" not in done:
+                problems.append(f"{name}: Source/source.zip builds installation {install_id}, which recomplauncher.json's "
+                                f"prepare.done does not name")
     if manifest is not None:
         for step in ("start", "prepare"):
             programs = manifest.get(step, {}).get("program", [])
@@ -281,7 +301,7 @@ def check(folder, platforms, catalogs, version):
                 problems.append(f"{STANDALONE}: {exc}")
             check_feed(folder, version, problems, notes)
     check_sums(folder, names, problems)
-    # Only the patterns of the systems this folder is for.
+    # Only the patterns of the systems this folder is for: a Linux-only build has no Windows package to match.
     selectors = {name: dict(entry, assets={p: s for p, s in entry.get("assets", {}).items() if p in platforms})
                  for name, entry in catalogs.items() if isinstance(entry, dict)}
     check_selectors(names, packages, selectors, problems)
@@ -336,7 +356,8 @@ def live_report(names, catalogs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--platforms", default=",".join(PLATFORMS), help=argparse.SUPPRESS)
+    parser.add_argument("--platforms", default=",".join(PLATFORMS),
+                        help="the systems this folder must have a package for (default: all the project releases for)")
     parser.add_argument("--catalogs", type=Path, default=ROOT / "release/launcher-catalogs.json")
     parser.add_argument("--version", help="default: release/version.txt's")
     parser.add_argument("--live", action="store_true", help="also report what the live catalogs would pick")

@@ -9,6 +9,9 @@
       "graphics": {
         "opengl": "3.3"
       }
+    },
+    "linux": {
+      "glibc": "2.35"
     }
   },
   "inputs": [
@@ -37,7 +40,8 @@
   ],
   "start": {
     "program": [
-      "Mega-Man-Battle-and-Chase-Recomp-Windows-x64.exe"
+      "Mega-Man-Battle-and-Chase-Recomp-Windows-x64.exe",
+      "mega-man-battle-and-chase-recomp"
     ],
     "args": [
       "--play"
@@ -45,7 +49,8 @@
   },
   "prepare": {
     "program": [
-      "Mega-Man-Battle-and-Chase-Recomp-Windows-x64.exe"
+      "Mega-Man-Battle-and-Chase-Recomp-Windows-x64.exe",
+      "mega-man-battle-and-chase-recomp"
     ],
     "args": [
       "--prepare-content",

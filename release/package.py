@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Build the standalone Windows launcher and the RecompLauncher ZIP from committed source. Neither contains the game.
+"""Build the standalone Windows launcher, the RecompLauncher ZIP and the Linux archive from committed source. None of
+them contains the game.
 
-The launcher carries the source the game is built from (release/source_bundle.py: source.zip) and the setup worker
-(scripts/prepare_windows.ps1). On the player's PC it fetches the pinned build tools and builds the game from the
-player's own disc (scripts/build_game.py). This script compiles the launcher with the same cmake-clang-v1 pack and
-writes, in dist/<version>-<id>/:
+The launchers carry the source the game is built from (release/source_bundle.py: source.zip) and the setup worker
+(scripts/prepare_windows.ps1, scripts/prepare_linux.sh). On the player's PC it fetches the pinned build tools and
+builds the game from the player's own disc (scripts/build_game.py). This script compiles the Windows launcher with the
+same cmake-clang-v1 pack and writes, in dist/<version>-<id>/:
 
   Mega-Man-Battle-and-Chase-Recomp-Windows-x64.exe                 the standalone launcher (the same name each release,
                                                                    so the update feed and older launchers find it)
   Mega-Man-Battle-and-Chase-Recomp-v<version>-Windows-x64.zip      the launcher and recomplauncher.json, for RecompLauncher
+  Mega-Man-Battle-and-Chase-Recomp-v<version>-Linux-x64.tar.gz     the Linux launcher (release/launcher_linux.sh), the same
+                                                                   source.zip, the Linux worker and recomplauncher.json
   SHA256SUMS
 
 Then `python release/update_tools.py sign dist/<folder>` signs the launcher and writes appcast.xml, and
@@ -20,26 +23,29 @@ channel, and the icon drawn by release/launcher_icon.py.
 
 Each launcher's game installation is named after the first 16 digits of source.zip's SHA-256, and only what the game
 build reads is in source.zip: a change to the launcher alone keeps the installation. recomplauncher.json's `done`
-paths are rewritten to match (commit that change: it leaves the source, and so the id, as it is). Before anything is
-written the title and the frameworks must be at their committed state (unless --allow-dirty, which marks the output as
-not for publication).
+paths are rewritten to match (commit that change: it leaves the source, and so the id, as it is). The Linux archive
+carries the same source.zip, so the Windows and Linux launchers and RecompLauncher use the same installation folder.
+Before anything is written the title and the frameworks must be at their committed state (unless --allow-dirty, which
+marks the output as not for publication).
 
-    python release/package.py [--tools <cmake-clang-v1 pack>] [--allow-dirty]
+    python release/package.py [--tools <cmake-clang-v1 pack>] [--allow-dirty] [--linux-only]
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import io
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import stat
 import struct
 import subprocess
 import sys
+import tarfile
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -52,6 +58,9 @@ WORK = ROOT / "build-release"
 APP = "Mega Man Battle & Chase Recomp"
 PROJECT = "Mega-Man-Battle-and-Chase-Recomp"
 WINDOWS_EXE = f"{PROJECT}-Windows-x64.exe"
+# The Linux archive's top folder and its launcher, the script RecompLauncher runs on Linux.
+LINUX_DIR = PROJECT
+LINUX_LAUNCHER = "mega-man-battle-and-chase-recomp"
 REPOSITORY = "desmou/MMBCRecomp"
 SERIAL = "SLES-00766"
 DISC_BIN = "Mega Man - Battle & Chase (Europe).bin"   # the checked copy the installation keeps (keeps_copy)
@@ -161,7 +170,9 @@ def sync_profile(path: Path, install_id: str) -> bool:
 def check_profile(profile: dict, install_id: str) -> None:
     if profile.get("repo") != REPOSITORY:
         raise SystemExit(f"package: recomplauncher.json names another repository than {REPOSITORY}")
-    if (profile["start"]["program"] != [WINDOWS_EXE] or profile["prepare"]["program"] != [WINDOWS_EXE]
+    # Of these, RecompLauncher runs the first made for the player's system: the EXE on Windows, the script on Linux.
+    if (profile["start"]["program"] != [WINDOWS_EXE, LINUX_LAUNCHER]
+            or profile["prepare"]["program"] != [WINDOWS_EXE, LINUX_LAUNCHER]
             or profile["prepare"]["done"] != done_paths(install_id)):
         raise SystemExit("package: recomplauncher.json's program or preparation paths are not this launcher's")
 
@@ -275,6 +286,50 @@ def support_payload(source_zip: bytes, display: str, update_cache: Path, work: P
     return payload
 
 
+def linux_files(source_zip: bytes, display: str, profile: bytes) -> dict[str, tuple[bytes, int]]:
+    """The Linux archive's files below its top folder, with their modes: the launcher, its icon for the applications
+    menu, recomplauncher.json for RecompLauncher (as in the Windows ZIP), and under Source the game's source (the same
+    source.zip as the Windows launcher's), the Linux worker, the settings helper, the default keys and the player's
+    documents."""
+    files = {LINUX_LAUNCHER: ((ROOT / "release/launcher_linux.sh").read_bytes(), 0o755),
+             "icon.png": (launcher_icon.png(256), 0o644),
+             "recomplauncher.json": (profile, 0o644),
+             "Source/source.zip": (source_zip, 0o644),
+             "Source/scripts/prepare_linux.sh": ((ROOT / "scripts/prepare_linux.sh").read_bytes(), 0o755),
+             "Source/game_settings.py": ((ROOT / "release/game_settings.py").read_bytes(), 0o644),
+             "Source/keybinds.ini": ((ROOT / "release/keybinds.ini").read_bytes(), 0o644)}
+    files.update({"Source/" + name: (data, 0o644) for name, data in player_documents(display).items()})
+    for name, (data, _) in files.items():
+        if name.endswith((".sh", ".py", ".md", ".ini", ".txt")) and b"\r\n" in data:
+            raise SystemExit(f"package: {name} has CRLF line ends")
+    return files
+
+
+def write_tarball(target: Path, prefix: str, files: dict[str, tuple[bytes, int]]) -> None:
+    """A gzip tar of `files` (name -> (data, mode)) below `prefix`, the same bytes for the same files."""
+    with open(target, "xb") as raw:
+        with (gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as packed,
+              tarfile.open(fileobj=packed, mode="w", format=tarfile.PAX_FORMAT) as archive):
+            folders = sorted({prefix} | {prefix + "/" + str(parent) for name in files
+                                         for parent in PurePosixPath(name).parents if str(parent) != "."})
+            for folder in folders:
+                item = tarfile.TarInfo(folder)
+                item.type, item.mode, item.mtime = tarfile.DIRTYPE, 0o755, 946684800
+                archive.addfile(item)
+            for name, (data, mode) in sorted(files.items()):
+                item = tarfile.TarInfo(prefix + "/" + name)
+                item.size, item.mode, item.mtime = len(data), mode, 946684800
+                archive.addfile(item, io.BytesIO(data))
+    with tarfile.open(target) as archive:
+        members = {m.name: m for m in archive.getmembers() if m.isfile()}
+        if sorted(members) != sorted(prefix + "/" + name for name in files):
+            raise SystemExit("package: the Linux archive's contents differ from the approved file list")
+        for name, (data, mode) in files.items():
+            member = members[prefix + "/" + name]
+            if archive.extractfile(member).read() != data or member.mode != mode:
+                raise SystemExit(f"package: Linux archive verification failed: {name}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tools", type=Path, help="the cmake-clang-v1 pack that compiles the launcher")
@@ -286,8 +341,12 @@ def main() -> int:
     parser.add_argument("--public-key", help="testing: the base64 Ed25519 key for --feed-url's updates")
     parser.add_argument("--launcher-art", type=Path, help="embed icon.png, backdrop.jpg and title-logo.png from this folder")
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
+    parser.add_argument("--linux-only", action="store_true",
+                        help="write only the Linux archive, which needs no compiler on the packaging machine")
     args = parser.parse_args()
-    tools = find_tools(args.tools)
+    if args.linux_only and (args.tools or args.feed_url or args.public_key or args.launcher_art):
+        parser.error("--linux-only builds no Windows launcher")
+    tools = None if args.linux_only else find_tools(args.tools)
     build, display = release_version()
     for fw in source_bundle.FRAMEWORKS:
         if source_bundle.dirty(ROOT / fw) and not args.allow_dirty:
@@ -310,6 +369,24 @@ def main() -> int:
         print(f"recomplauncher.json: now names installation {install_id} (commit it)")
     profile_bytes = (ROOT / "recomplauncher.json").read_bytes()
     check_profile(json.loads(profile_bytes), install_id)
+    linux = linux_files(source_zip.read_bytes(), display, profile_bytes)
+    linux_tar = f"{PROJECT}-v{display}-Linux-x64.tar.gz"
+    out = args.output.resolve()
+    if args.linux_only:
+        result = WORK / "artifacts"
+        result.mkdir()
+        write_tarball(result / linux_tar, LINUX_DIR, linux)
+        (result / "SHA256SUMS").write_bytes(f"{sha((result / linux_tar).read_bytes())}  {linux_tar}\n".encode("ascii"))
+        destination = out / f"{display}-linux-{install_id}"
+        if destination.exists():
+            raise SystemExit(f"package: {destination} exists already; delete it or choose another --output")
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(result), str(destination))
+        note = " (uncommitted changes: not for publication)" if args.allow_dirty else ""
+        print(f"Linux: {destination / linux_tar}{note}")
+        print(f"installation folder: Installations/{install_id}/{SERIAL}")
+        print(destination)
+        return 0
 
     # The update channel: the project's feed and key, or a test channel that never takes a release's name.
     official = update_tools.official_key()
@@ -366,7 +443,6 @@ def main() -> int:
                                      **{rid: data for rid, (_, data) in images.items()}}:
         raise SystemExit("package: the linked resources differ from the packaged inputs")
 
-    out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     destination = out / f"{display}-{version}"
     if destination.exists():
@@ -376,13 +452,15 @@ def main() -> int:
     (result / WINDOWS_EXE).write_bytes(binary)
     catalog_zip = f"{PROJECT}-v{display}-Windows-x64.zip"
     write_archive(result / catalog_zip, "", {WINDOWS_EXE: binary, "recomplauncher.json": profile_bytes})
-    written = [WINDOWS_EXE, catalog_zip]
+    write_tarball(result / linux_tar, LINUX_DIR, linux)
+    written = [WINDOWS_EXE, catalog_zip, linux_tar]
     (result / "SHA256SUMS").write_bytes(
         "".join(f"{sha((result / name).read_bytes())}  {name}\n" for name in written).encode("ascii"))
     shutil.move(str(result), str(destination))
     note = " (uncommitted changes: not for publication)" if args.allow_dirty else ""
     print(f"launcher: {destination / WINDOWS_EXE} ({len(binary) / 1e6:.1f} MB){note}")
     print(f"RecompLauncher: {destination / catalog_zip}{note}")
+    print(f"Linux: {destination / linux_tar}{note}")
     print(f"installation folder: Installations/{install_id}/{SERIAL}")
     print(destination)
     return 0

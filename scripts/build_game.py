@@ -3,19 +3,22 @@
 
 Run by the setup worker with the toolchain pack's own Python:
 
-    <tools>/python/python.exe build_game.py --tools <pack> --source <source> --disc <cue> --home <dir>
+    <tools>/python/python.exe build_game.py --tools <pack> --source <source> --disc <cue> --home <dir>    (Windows)
+    <tools>/python/bin/python3 build_game.py --tools <pack> --source <source> --disc <cue> --home <dir>   (Linux)
 
-<tools> is the cmake-clang-v1 pack (clang, CMake, Ninja, SDL3, zlib, Python),
-<source> the public source the launcher carries (release/source_bundle.py),
-<disc> the player's .cue. PSXRecomp's own generation checks the dump against
+<tools> is the cmake-clang-v1 pack for the system (clang, CMake, Ninja, SDL3,
+zlib, Python; on Linux also the sysroot it compiles against), <source> the
+public source the launcher carries (release/source_bundle.py), <disc> the
+player's .cue. PSXRecomp's own generation checks the dump against
 game.toml [prepare_disc] before it reads anything, extracts ROCKBC.EXE and
 recompiles it, then the runtime and the game are compiled.
 
-The build sees only the pack: PATH holds its tools and Windows, and home,
-temporary and cache folders point into <home>, so nothing installed on the PC
-(another compiler, Python, a developer's caches) takes part. Each step prints
-a "progress <fraction> <step>" line for the launcher's status line, scaled
-into --progress LO HI. The finished game is <source>/build/release/<exe>.
+The build sees only the pack: PATH holds its tools and the system's own
+(Windows, or /usr/bin and /bin), and home, temporary and cache folders point
+into <home>, so nothing installed on the PC (another compiler, Python, a
+developer's caches) takes part. Each step prints a "progress <fraction> <step>"
+line for the launcher's status line, scaled into --progress LO HI. The
+finished game is <source>/build/release/<exe>.
 
 With --install DIR the game is then copied out of the build tree: DIR/game
 gets what the game runs from (the same files PSXRecomp's release staging
@@ -36,7 +39,17 @@ import subprocess
 import sys
 import time
 
-EXE = "Mega_Man_-_Battle___Chase.exe"
+WINDOWS = os.name == "nt"
+EXE = "Mega_Man_-_Battle___Chase" + (".exe" if WINDOWS else "")
+
+
+def tool(tools: Path, name: str) -> Path:
+    """A program of the pack's bin folder."""
+    return tools / "bin" / (name + ".exe" if WINDOWS else name)
+
+
+def pack_python(tools: Path) -> Path:
+    return tools / "python" / "python.exe" if WINDOWS else tools / "python" / "bin" / "python3"
 
 
 def say(text: str) -> None:
@@ -91,12 +104,44 @@ def make_git_shim(tools: Path, home: Path, source: Path) -> Path:
     shim = home / "shim"
     shim.mkdir(parents=True, exist_ok=True)
     (shim / "git.c").write_text(GIT_SHIM.replace("@REVISION@", bundle_revision(source)), encoding="utf-8")
-    subprocess.run([str(tools / "bin" / "clang.exe"), "-O1", "-o", str(shim / "git.exe"), str(shim / "git.c")],
-                   check=True)
+    output = shim / ("git.exe" if WINDOWS else "git")
+    env = None if WINDOWS else dict(os.environ, LD_LIBRARY_PATH=str(tools / "lib"))
+    subprocess.run([str(tool(tools, "clang")), "-O1", "-o", str(output), str(shim / "git.c")], check=True, env=env)
     return shim
 
 
 def sealed_env(tools: Path, home: Path, shim: Path) -> dict[str, str]:
+    return windows_env(tools, home, shim) if WINDOWS else linux_env(tools, home, shim)
+
+
+def linux_env(tools: Path, home: Path, shim: Path) -> dict[str, str]:
+    """The Linux build's environment: the pack's tools (as its env.sh sets them) before the system's own, which the
+    build uses only for the shell and file commands, and home, temporary and cache folders inside <home>."""
+    env = {k: os.environ[k] for k in ("USER", "LOGNAME") if k in os.environ}
+    for name in ("Profile", "Cache", "Config", "Data", "Temp"):
+        (home / name).mkdir(parents=True, exist_ok=True)
+    env.update({
+        "PATH": os.pathsep.join([str(shim), str(tools / "bin"), str(tools / "python" / "bin"), "/usr/bin", "/bin"]),
+        "HOME": str(home / "Profile"), "XDG_CACHE_HOME": str(home / "Cache"),
+        "XDG_CONFIG_HOME": str(home / "Config"), "XDG_DATA_HOME": str(home / "Data"),
+        "TMPDIR": str(home / "Temp"), "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
+        # The pack's lld loads the libxml2 and ICU it carries (the pack's env.sh).
+        "LD_LIBRARY_PATH": str(tools / "lib"),
+        # The compiler builds against the pack's own sysroot: no pkg-config file of the system may answer for it.
+        "PKG_CONFIG_LIBDIR": str(tools / "deps" / "lib" / "pkgconfig"), "PKG_CONFIG_PATH": "",
+        "RETCOMM_TOOLCHAIN_DIR": str(tools), "PSXRECOMP_TOOLCHAIN_DIR": str(tools),
+        "RETCOMM_TOOLCHAIN_CACHE": str(home / "Cache" / "toolchains"),
+        "CCACHE_DISABLE": "1",
+        # Every dependency archive is in the source (release/source_bundle.py): the build downloads nothing.
+        "PSX_DEPS_OFFLINE": "1",
+        "PYTHONNOUSERSITE": "1", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
+        "CC": str(tool(tools, "clang")), "CXX": str(tool(tools, "clang++")),
+        "AR": str(tool(tools, "llvm-ar")), "RANLIB": str(tool(tools, "llvm-ranlib")),
+    })
+    return env
+
+
+def windows_env(tools: Path, home: Path, shim: Path) -> dict[str, str]:
     system = os.environ.get("SystemRoot", r"C:\Windows")
     keep = ("SystemRoot", "windir", "SystemDrive", "COMSPEC", "PATHEXT", "OS", "NUMBER_OF_PROCESSORS",
             "PROCESSOR_ARCHITECTURE", "PROCESSOR_IDENTIFIER", "PROCESSOR_LEVEL", "PROCESSOR_REVISION",
@@ -141,7 +186,7 @@ def install(source: Path, dest: Path) -> None:
     for name in ("input.ini", "keybinds.ini", "replay-diagnostics.py"):
         if (built / name).is_file():
             shutil.copy2(built / name, game / name)
-    for dll in built.glob("*.dll"):
+    for dll in [*built.glob("*.dll"), *built.glob("*.so"), *built.glob("*.so.*")]:
         shutil.copy2(dll, game / dll.name)
     for tree in ("assets", "mods"):
         copy_tree(built / tree, game / tree)
@@ -183,9 +228,9 @@ def main() -> int:
     # The launcher reads this output from a pipe or a log file: always UTF-8.
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     tools, source, home = args.tools.resolve(), args.source.resolve(), args.home.resolve()
-    python = tools / "python" / "python.exe"
-    cmake = tools / "bin" / "cmake.exe"
-    for need in (python, cmake, tools / "bin" / "clang.exe", tools / "bin" / "ninja.exe"):
+    python = pack_python(tools)
+    cmake = tool(tools, "cmake")
+    for need in (python, cmake, tool(tools, "clang"), tool(tools, "ninja")):
         if not need.is_file():
             say(f"error The build tools are incomplete: {need} is missing.")
             return 2
