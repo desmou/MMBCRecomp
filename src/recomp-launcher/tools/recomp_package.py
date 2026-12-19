@@ -637,6 +637,13 @@ def linux_carried(program):
     return program[len(program) - 16 - size:-16]
 
 
+def linux_carried_names():
+    """What the Linux program's support files must hold: its worker, the build's source and the guide."""
+    if BUNDLE:  # (the source ZIP, which holds the game's scripts, and the Linux worker beside it)
+        return (*LINUX_SCRIPTS, "source.zip", *CONSOLE["support_files"], "README.md", "Notices/linux-launcher.txt")
+    return (*LINUX_SCRIPTS, *SCRIPTS, "README.md", "Notices/linux-launcher.txt")
+
+
 def check_linux_launcher(program):
     """A Linux launcher: a 64-bit x86 Linux program for glibc 2.35 or older, carrying its support ZIP with the setup worker."""
     if program[:4] != b"\x7fELF" or program[4] != 2 or struct.unpack_from("<H", program, 18)[0] != 0x3E:
@@ -654,7 +661,7 @@ def check_linux_launcher(program):
                 raise ValueError("its support files are damaged")
     except zipfile.BadZipFile as exc:
         raise ValueError(f"its support files are not a ZIP ({exc})") from exc
-    missing = [name for name in (*LINUX_SCRIPTS, *SCRIPTS, "README.md", "Notices/linux-launcher.txt") if name not in names]
+    missing = [name for name in linux_carried_names() if name not in names]
     if missing:
         raise ValueError(f"its support files lack {missing[:3]}")
 

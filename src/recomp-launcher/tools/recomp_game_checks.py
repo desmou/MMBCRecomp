@@ -73,8 +73,7 @@ def linux_program(names=None):
     default what the check looks for), its size and the mark."""
     raw = io.BytesIO()
     with zipfile.ZipFile(raw, "w") as archive:
-        for name in names if names is not None else (*package.LINUX_SCRIPTS, *package.SCRIPTS, "README.md",
-                                                       "Notices/linux-launcher.txt"):
+        for name in names if names is not None else package.linux_carried_names():
             archive.writestr(name, "x")
     elf = bytearray(64)
     elf[:4] = b"\x7fELF"
