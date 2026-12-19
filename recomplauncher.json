@@ -59,8 +59,8 @@
     "label": "Download build tools and build the game from your disc",
     "keeps_copy": true,
     "done": [
-      "{data}/Installations/4e79144491a6185a/SLES-00766/ready",
-      "{data}/Installations/4e79144491a6185a/SLES-00766/disc/Mega Man - Battle & Chase (Europe).bin"
+      "{data}/Installations/8264ab4836d98e05/SLES-00766/ready",
+      "{data}/Installations/8264ab4836d98e05/SLES-00766/disc/Mega Man - Battle & Chase (Europe).bin"
     ]
   },
   "saves": [
