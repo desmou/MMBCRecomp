@@ -141,6 +141,22 @@ Mesa llvmpipe OpenGL 4.5 through WSLg), from the packaged archive unpacked in th
 | RecompLauncher `--prepare-content`, then `--play` with launch options | Built from the disc into an empty data folder; both `done` files there. Every launch option of `recomplauncher.json` was written to `settings.toml` or `mods/state.toml` as the Windows launcher writes it, and the game's log shows 3x, widescreen and high frame rate at 120 in effect. Big Picture's fullscreen for one run, and putting it back afterwards, were checked with the settings helper alone. |
 | Upgrade and `rebuild` | With an earlier installation id in `Installations`, `play` built the new one from its disc copy, carried `settings.toml` and removed the old one; `rebuild` built it again and kept the settings. |
 
+The shared launcher, version 2 (2026-12-19, not released; launcher `src/recomp-launcher` at the commit
+`src/recomp-launcher.txt` names, installation `8264ab4836d98e05`), against 0.2.1's published launcher.
+Test installations used `MMBC_TEST_ACCOUNT` (a folder for the account's folders, the registry key
+`... (test)`); 0.2.1, which has no such switch, was only installed Portable:
+
+| Check | Result |
+| --- | --- |
+| Launcher pages | All six pages, opened from a download and from a Portable folder with a ready build, are pixel-identical to 0.2.1's (PrintWindow at 2200×1300). |
+| Settings | RecompLauncher's `--play` from the same `settings.toml` and `mods\state.toml` with the same options, with a stand-in game, in 1,500 random cases (odd values, comments, quoted keys, repeated keys and blocks, CRLF, other tables, wrong options, Big Picture, the game's own menu changing the window mode during the run) and 40 cases of frame rates the mod cannot take: both files during and after the run, the game's command line and the exit code are 0.2.1's. The first start's `settings.toml` is 0.2.1's. |
+| Portable upgrade from 0.2.1 | 0.2.1 installed Portable and built the game (3 minutes). The new launcher installed over it as `--apply-update` does: 0.2.1's unpacked files retired, its update choice moved to `Data\Updater`, the game, its settings, keys, mods, memory cards, save states and tools byte-identical; `--verify` passed. |
+| Standard upgrade from 0.2.1 | 0.2.1's Standard layout (its own files in a numbered folder, `Data` beside it, memory cards in Roaming, the test registry key): a new numbered folder, the registry key and Start menu shortcut point to it, the game and tools moved to the account's local folder with a link left at `Data`, each step in `logs\moved.log`; every file identical; `--verify` passed. A downloaded launcher of the same build handed over to it. |
+| Update to a new installation | From a 0.2.1 Portable folder, `--update-game` built `8264ab4836d98e05` from the disc copy 0.2.1 kept in 134 s, carried `settings.toml`, `keybinds.ini` and `mods\state.toml`, kept the memory cards, and kept 0.2.1's build as the previous one; `--verify` passed. A first try stopped in CMake's configure step (it could not run Ninja for a test compile) while a Linux build ran alongside; the retry passed. |
+| RecompLauncher | `--prepare-content` into an empty data folder built the game (1.7 minutes) with both `done` files there; again without the disc, `Already built`. The game is 0.2.1's build but for its build time stamps. A second prepare during the build was refused (another setup is building it). |
+| Linux (WSL, the same PC) | 0.2.1's script set the game up (not portable, under a made-up `HOME`, 3 minutes). The new program, from its unpacked folder: the tools moved from `~/.cache` to `Tools`, `--install` put it in `~/.local/bin` and the applications menu, every file identical, `verify` passed. With a new installation, `--update-game` built it in 94 s and carried the settings, keys and memory cards. |
+| Packaging | The shared packager's source ZIP is `source_bundle.py`'s, checked against its manifest; the release scripts' and launcher's own files stay out of it (`tests/test_shared_launcher.py`). |
+
 ## Not yet done
 
 - Linux on a Linux PC, a Steam Deck, another distribution or a graphics driver other than WSLg's,
