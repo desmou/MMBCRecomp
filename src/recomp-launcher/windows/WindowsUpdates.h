@@ -5,7 +5,9 @@
 namespace updates {
 constexpr UINT reserve_install = WM_APP + 20;
 constexpr UINT installer_started = WM_APP + 21;
-void set_location(bool portable, const std::filesystem::path& data, bool managed);
+// Portable and RecompLauncher's installations keep the update settings in <updater>\updates.ini, a Standard one in the
+// account's registration. The updater (WinSparkle.dll) is one of the launcher's unpacked files.
+void set_location(bool portable, const std::filesystem::path& updater, const std::filesystem::path& dll, bool managed);
 bool configured();
 bool automatic();
 void set_automatic(bool enabled);

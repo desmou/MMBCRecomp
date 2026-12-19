@@ -1,0 +1,709 @@
+{
+  "console": "ps1",
+  "system": "PlayStation",
+  "region": "{serial}",
+  "source": "bundle",
+  "scripts_needed": [
+    "scripts/prepare_windows.ps1"
+  ],
+  "linux_scripts_needed": [
+    "scripts/prepare_linux.sh"
+  ],
+  "scale": [
+    2,
+    9
+  ],
+  "settings_in_build": true,
+  "play_window": "bigpicture",
+  "kept_disc": "{region}/disc/{disc_cue}",
+  "build_action": "game_folder",
+  "saves_folder": "Memory Cards",
+  "legacy_linux_tools": "tools",
+  "texts": {
+    "game": "The game saves to {system} memory cards in the Memory Cards folder, with your save states. F5 makes a quick save of the whole game and Shift+F5 loads it.",
+    "during_play": "During play:  F10 menu  ·  F5 quick save  ·  Shift+F5 quick load  ·  F7 save states\nTab fast forward  ·  Alt+Enter full screen",
+    "controls": "A controller works as soon as it is plugged in. Edit keys opens keybinds.ini, where each button of the {system} controller has its keys, for each player.",
+    "controls_unlocked": "",
+    "picture_note": "",
+    "build": "The game folder holds the game built on this PC, its settings (settings.toml) and its mods folder. A launcher update builds the game again from the disc copy kept there.",
+    "build_button": "Open game folder"
+  },
+  "ready": {
+    "line": "{serial}",
+    "prefix": false,
+    "windows": [
+      "game/{program}.exe",
+      "disc/{disc_cue}",
+      "disc/{disc_bin}"
+    ],
+    "linux": [
+      "game/{program}",
+      "disc/{disc_cue}",
+      "disc/{disc_bin}"
+    ]
+  },
+  "keys_file": "{region}/game/keybinds.ini",
+  "keys_template": "keybinds.ini",
+  "files": [
+    {
+      "name": "settings",
+      "path": "{region}/game/settings.toml",
+      "create": true,
+      "text": "# psxrecomp user settings - written by the launcher. Safe to hand-edit.\n# Overrides the bundled game.toml; the command line overrides this file.\nsettings_format = 2\n\n[video]\n"
+    },
+    {
+      "name": "state",
+      "path": "{region}/game/mods/state.toml",
+      "create": false,
+      "text": "format_version = 2\n"
+    }
+  ],
+  "player_files": [
+    "Memory Cards"
+  ],
+  "renamed": [
+    [
+      "saves",
+      "Memory Cards"
+    ]
+  ],
+  "setup": {
+    "windows": [
+      "{system32}\\WindowsPowerShell/v1.0/powershell.exe",
+      "-NoLogo",
+      "-NoProfile",
+      "-NonInteractive",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "{source}\\scripts/prepare_windows.ps1",
+      "-BuildRoot",
+      "{root}",
+      {
+        "if": "managed",
+        "then": [
+          "-Managed",
+          {
+            "if": "built",
+            "then": [
+              "-Built"
+            ]
+          }
+        ]
+      },
+      {
+        "if": "reuse",
+        "then": [
+          "-Reuse",
+          "{input}"
+        ],
+        "else": [
+          "-Image",
+          "{input}",
+          {
+            "if": "previous",
+            "then": [
+              "-Previous",
+              "{previous}"
+            ]
+          }
+        ]
+      }
+    ],
+    "linux": [
+      "{bash}",
+      "{source}/scripts/prepare_linux.sh",
+      "--build-root",
+      "{root}",
+      "--tools",
+      "{tools}",
+      {
+        "if": "managed",
+        "then": [
+          "--managed"
+        ]
+      },
+      {
+        "if": "reuse",
+        "then": [
+          "--reuse",
+          "{input}"
+        ],
+        "else": [
+          "--image",
+          "{input}",
+          {
+            "if": "built",
+            "then": [
+              "--built"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "play": {
+    "windows": [
+      "{region}\\game/{program}.exe",
+      "--no-launcher",
+      "--disc",
+      "{region}\\disc/{disc_cue}",
+      "--memcard-dir",
+      "{user}\\Memory Cards",
+      "{extra}"
+    ],
+    "linux": [
+      "{region}/game/{program}",
+      "--no-launcher",
+      "--disc",
+      "{region}/disc/{disc_cue}",
+      "--memcard-dir",
+      "{user}/Memory Cards",
+      "{extra}"
+    ],
+    "folder": "{region}/game"
+  },
+  "verify": {
+    "windows": [
+      "{region}\\game/{program}.exe",
+      "--no-launcher",
+      "--headless-opengl",
+      "--disc",
+      "{region}\\disc/{disc_cue}",
+      "--memcard-dir",
+      "{local}\\verify"
+    ],
+    "linux": [
+      "{region}/game/{program}",
+      "--no-launcher",
+      "--headless-opengl",
+      "--disc",
+      "{region}/disc/{disc_cue}",
+      "--memcard-dir",
+      "{local}/verify"
+    ],
+    "folder": "{region}/game",
+    "scratch": "{local}/verify",
+    "environment": [
+      {
+        "name": "PSX_RUNTIME_PERF_DIAG",
+        "value": "1"
+      },
+      {
+        "name": "PSX_BENCH_WINDOW",
+        "value": "1:2000"
+      },
+      {
+        "name": "PSX_BENCH_EXIT",
+        "value": "1"
+      },
+      {
+        "name": "SDL_AUDIODRIVER",
+        "value": "dummy"
+      }
+    ],
+    "expect": [
+      "self_exit=normal frame=2000",
+      "bios phase: end=game_entry"
+    ],
+    "passed": "The game started from the disc and ran its first 2,000 pictures.",
+    "failed": "The game did not run its first 2,000 pictures",
+    "exit_checked": true,
+    "windows_exit_only": false
+  },
+  "environment": [
+    {
+      "name": "{env}_TOOL_CACHE",
+      "value": "{tools}"
+    },
+    {
+      "name": "SDL_AUDIODRIVER",
+      "value": "dummy",
+      "if": "no_audio"
+    }
+  ],
+  "settings": [
+    {
+      "name": "window",
+      "label": "Window mode",
+      "page": "display",
+      "slot": 0,
+      "store": "file",
+      "file": "settings",
+      "key": "video.fullscreen",
+      "play_kept": false,
+      "choices": [
+        {
+          "label": "Windowed",
+          "value": "0",
+          "literal": "0",
+          "play": "--windowed"
+        },
+        {
+          "label": "Fullscreen (borderless)",
+          "value": "1",
+          "literal": "1",
+          "play": "--fullscreen",
+          "reads": "true"
+        },
+        {
+          "label": "Fullscreen (exclusive)",
+          "value": "2",
+          "literal": "2",
+          "play": "--fullscreen"
+        }
+      ],
+      "default": "0"
+    },
+    {
+      "name": "renderer",
+      "label": "Renderer",
+      "page": "display",
+      "slot": 1,
+      "store": "file",
+      "file": "settings",
+      "key": "video.renderer",
+      "quoted": true,
+      "choices": [
+        {
+          "label": "OpenGL (sharper 3D)",
+          "value": "1",
+          "literal": "\"opengl\"",
+          "play": "opengl"
+        },
+        {
+          "label": "Software (the original picture)",
+          "value": "0",
+          "literal": "\"software\"",
+          "play": "software"
+        },
+        {
+          "label": "Vulkan",
+          "value": "2",
+          "literal": "\"vulkan\"",
+          "play": "vulkan",
+          "hidden": true
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "name": "resolution",
+      "label": "Resolution",
+      "page": "display",
+      "slot": 2,
+      "store": "file",
+      "file": "settings",
+      "key": "video.internal_resolution",
+      "quoted": true,
+      "number": "{}x",
+      "automatic": "scale",
+      "absent": [
+        [
+          "settings",
+          "video.internal_resolution",
+          "\"4x\""
+        ]
+      ],
+      "choices": [
+        {
+          "label": "Match the window",
+          "value": "0",
+          "literal": "\"display\"",
+          "play": "display"
+        },
+        {
+          "label": "1× (original)",
+          "value": "1"
+        },
+        {
+          "label": "2× (480p)",
+          "value": "2"
+        },
+        {
+          "label": "3× (720p)",
+          "value": "3"
+        },
+        {
+          "label": "4× (960p)",
+          "value": "4"
+        },
+        {
+          "label": "5× (1080p)",
+          "value": "5"
+        },
+        {
+          "label": "6× (1440p)",
+          "value": "6"
+        },
+        {
+          "label": "7×",
+          "value": "7"
+        },
+        {
+          "label": "8×",
+          "value": "8"
+        },
+        {
+          "label": "9× (4K)",
+          "value": "9"
+        }
+      ],
+      "other": {
+        "least": 1,
+        "most": 32,
+        "label": "{}×",
+        "play_most": 12
+      },
+      "default": "4"
+    },
+    {
+      "name": "vsync",
+      "label": "VSync",
+      "page": "display",
+      "slot": 5,
+      "store": "file",
+      "file": "settings",
+      "key": "video.vsync",
+      "quoted": true,
+      "choices": [
+        {
+          "label": "On (waits for the screen)",
+          "value": "1",
+          "literal": "\"on\"",
+          "play": "on",
+          "reads": "vsync"
+        },
+        {
+          "label": "Off (tearing allowed)",
+          "value": "0",
+          "literal": "\"immediate\"",
+          "play": "off",
+          "reads": "off"
+        },
+        {
+          "label": "Adaptive",
+          "value": "2",
+          "literal": "\"adaptive\"",
+          "play": "adaptive"
+        },
+        {
+          "label": "Variable refresh (G-SYNC, FreeSync)",
+          "value": "3",
+          "literal": "\"vrr\"",
+          "play": "vrr"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "name": "pgxp",
+      "label": "PGXP",
+      "page": "picture",
+      "slot": 0,
+      "store": "file",
+      "file": "settings",
+      "choices": [
+        {
+          "label": "Full (adds CPU precision and culling)",
+          "value": "3",
+          "play": "full",
+          "sets": [
+            [
+              "settings",
+              "video.geometry_correction",
+              "true"
+            ],
+            [
+              "settings",
+              "video.perspective_texturing",
+              "true"
+            ],
+            [
+              "settings",
+              "video.pgxp_cpu_mode",
+              "true"
+            ],
+            [
+              "settings",
+              "video.pgxp_culling",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "settings",
+              "video.geometry_correction",
+              "!false"
+            ],
+            [
+              "settings",
+              "video.perspective_texturing",
+              "!false"
+            ],
+            [
+              "settings",
+              "video.pgxp_cpu_mode",
+              "true"
+            ],
+            [
+              "settings",
+              "video.pgxp_culling",
+              "true"
+            ]
+          ]
+        },
+        {
+          "label": "Steady geometry and textures",
+          "value": "2",
+          "play": "on",
+          "sets": [
+            [
+              "settings",
+              "video.geometry_correction",
+              "true"
+            ],
+            [
+              "settings",
+              "video.perspective_texturing",
+              "true"
+            ],
+            [
+              "settings",
+              "video.pgxp_cpu_mode",
+              "false"
+            ],
+            [
+              "settings",
+              "video.pgxp_culling",
+              "false"
+            ]
+          ],
+          "match": [
+            [
+              "settings",
+              "video.geometry_correction",
+              "!false"
+            ],
+            [
+              "settings",
+              "video.perspective_texturing",
+              "!false"
+            ]
+          ]
+        },
+        {
+          "label": "Steady geometry",
+          "value": "1",
+          "play": "geometry",
+          "sets": [
+            [
+              "settings",
+              "video.geometry_correction",
+              "true"
+            ],
+            [
+              "settings",
+              "video.perspective_texturing",
+              "false"
+            ],
+            [
+              "settings",
+              "video.pgxp_cpu_mode",
+              "false"
+            ],
+            [
+              "settings",
+              "video.pgxp_culling",
+              "false"
+            ]
+          ],
+          "match": [
+            [
+              "settings",
+              "video.geometry_correction",
+              "!false"
+            ],
+            [
+              "settings",
+              "video.perspective_texturing",
+              "false"
+            ]
+          ]
+        },
+        {
+          "label": "Off (the original wobble)",
+          "value": "0",
+          "play": "off",
+          "sets": [
+            [
+              "settings",
+              "video.geometry_correction",
+              "false"
+            ],
+            [
+              "settings",
+              "video.perspective_texturing",
+              "false"
+            ],
+            [
+              "settings",
+              "video.pgxp_cpu_mode",
+              "false"
+            ],
+            [
+              "settings",
+              "video.pgxp_culling",
+              "false"
+            ]
+          ],
+          "match": [
+            [
+              "settings",
+              "video.geometry_correction",
+              "false"
+            ]
+          ]
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "name": "textures",
+      "label": "Texture filtering",
+      "page": "picture",
+      "slot": 1,
+      "store": "file",
+      "file": "settings",
+      "key": "video.texture_filtering",
+      "quoted": true,
+      "choices": [
+        {
+          "label": "Nearest (the original pixels)",
+          "value": "0",
+          "literal": "\"nearest\"",
+          "play": "nearest"
+        },
+        {
+          "label": "Bilinear (smooth)",
+          "value": "1",
+          "literal": "\"bilinear\"",
+          "play": "bilinear"
+        },
+        {
+          "label": "Stable 3D (OpenGL)",
+          "value": "2",
+          "literal": "\"stable\"",
+          "play": "stable"
+        },
+        {
+          "label": "xBR (smooth edges)",
+          "value": "3",
+          "literal": "\"xbr\"",
+          "play": "xbr"
+        }
+      ],
+      "default": "0"
+    },
+    {
+      "name": "screen",
+      "label": "Screen",
+      "page": "picture",
+      "slot": 2,
+      "store": "file",
+      "file": "settings",
+      "key": "video.crt_filter",
+      "quoted": true,
+      "choices": [
+        {
+          "label": "Clean picture",
+          "value": "0",
+          "literal": "\"raw\"",
+          "play": "raw"
+        },
+        {
+          "label": "CRT",
+          "value": "1",
+          "literal": "\"crt\"",
+          "play": "crt"
+        },
+        {
+          "label": "Composite",
+          "value": "2",
+          "literal": "\"composite\"",
+          "play": "composite"
+        },
+        {
+          "label": "Trinitron",
+          "value": "3",
+          "literal": "\"trinitron\"",
+          "play": "trinitron"
+        }
+      ],
+      "default": "0"
+    },
+    {
+      "name": "scanlines",
+      "label": "Scanlines",
+      "page": "picture",
+      "slot": 3,
+      "store": "file",
+      "file": "settings",
+      "key": "video.scanlines",
+      "choices": [
+        {
+          "label": "Off",
+          "value": "0",
+          "literal": "false",
+          "play": "off"
+        },
+        {
+          "label": "On",
+          "value": "1",
+          "literal": "true",
+          "play": "on"
+        }
+      ],
+      "default": "0"
+    },
+    {
+      "name": "smooth",
+      "label": "Scaling to the window",
+      "page": "picture",
+      "slot": 4,
+      "store": "file",
+      "file": "settings",
+      "key": "video.antialiasing",
+      "choices": [
+        {
+          "label": "Sharp",
+          "value": "0",
+          "literal": "false",
+          "play": "off"
+        },
+        {
+          "label": "Smooth",
+          "value": "1",
+          "literal": "true",
+          "play": "on"
+        }
+      ],
+      "default": "0"
+    }
+  ],
+  "folders_made": [
+    "Memory Cards"
+  ],
+  "linux_usage": {
+    "play": "[--fullscreen|--windowed] [--resolution=1-12|display] [--renderer=opengl|software] [...]",
+    "kept": "start the game; a setting given here is kept, the window mode only for this run",
+    "verify": "run the game's first 2,000 pictures without a window",
+    "keys": "open keybinds.ini (keyboard and controller)",
+    "end": "--portable keeps the game, the build tools and the memory cards in a Data folder beside this program. The\nplay settings are those of recomplauncher.json. In play, F10 opens the game's own menu with more settings.\n",
+    "folders": "Game:          {region}\nMemory cards:  {user}/Memory Cards\nSettings:      {region}/game/settings.toml\nKeys:          {region}/game/keybinds.ini\nLogs:          {logs}\n"
+  },
+  "done_kept": "disc/{disc_bin}",
+  "support_files": {
+    "keybinds.ini": "release/keybinds.ini"
+  }
+}

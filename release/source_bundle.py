@@ -38,9 +38,11 @@ FRAMEWORKS = ("psxrecomp", "recomp-ui")
 # Title files that are not source: recomplauncher.json names the installation the source makes (release/package.py
 # keeps its id in step), so it can change without the source changing.
 OUTSIDE = ("recomplauncher.json",)
-# Title files the game's build does not read: the launcher and its release tooling, and the documents. They stay out
-# of the bundle, so a change to them keeps the installation the launcher builds (its id is the bundle's digest).
-NOT_BUILT = ("release/", "docs/", "README.md", ".gitattributes", ".gitignore")
+# Title files the game's build does not read: the launcher (the shared launcher's copy, src/recomp-launcher) and its
+# release tooling and tests, and the documents. They stay out of the bundle, so a change to them keeps the installation
+# the launcher builds (its id is the bundle's digest).
+NOT_BUILT = ("release/", "docs/", "README.md", ".gitattributes", ".gitignore", "src/recomp-launcher/",
+             "src/recomp-launcher.txt", "tests/", "scripts/update_launcher.py")
 
 
 def built(rel: str) -> bool:

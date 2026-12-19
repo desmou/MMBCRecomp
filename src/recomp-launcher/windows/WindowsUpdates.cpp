@@ -10,34 +10,34 @@
 #include "WindowsUpdates.h"
 #include "WindowsBundle.h"
 #include "channel.h"
+#include "game.h"
 
 namespace updates {
 namespace {
-constexpr auto prefs = L"Software\\Mega Man Battle & Chase Recomp";
 HANDLE check_process, cancel_event, finished;
 HWND parent;
 bool quiet;
 bool visible_check;
 bool portable, externally_managed;
-std::filesystem::path ini, install_folder;
+std::filesystem::path ini, install_folder, library;
 DWORD sequence_number = 0;
 std::wstring event_name(DWORD pid, DWORD sequence) {
-    return L"Local\\MegaManBattleChaseUpdate." + std::to_wstring(pid) + L"." + std::to_wstring(sequence);
+    return L"Local\\" GAME_NAMES_W L"Update." + std::to_wstring(pid) + L"." + std::to_wstring(sequence);
 }
 
 DWORD setting(const wchar_t* name, DWORD fallback) {
     if (portable) return GetPrivateProfileIntW(L"Launcher", name, fallback, ini.c_str());
     DWORD value, bytes = sizeof(value);
-    return RegGetValueW(HKEY_CURRENT_USER, prefs, name, RRF_RT_REG_DWORD, nullptr, &value, &bytes) == ERROR_SUCCESS ? value : fallback;
+    return RegGetValueW(HKEY_CURRENT_USER, bundle::registry_key().c_str(), name, RRF_RT_REG_DWORD, nullptr, &value, &bytes) == ERROR_SUCCESS ? value : fallback;
 }
 void record(const wchar_t* name, DWORD value) {
     if (portable) {
-        std::filesystem::create_directories(ini.parent_path());
+        if (!ini.parent_path().empty()) std::filesystem::create_directories(ini.parent_path());
         if (!WritePrivateProfileStringW(L"Launcher", name, std::to_wstring(value).c_str(), ini.c_str()))
             throw std::runtime_error("Could not save the portable update settings.");
         return;
     }
-    if (RegSetKeyValueW(HKEY_CURRENT_USER, prefs, name, REG_DWORD, &value, sizeof(value)) != ERROR_SUCCESS)
+    if (RegSetKeyValueW(HKEY_CURRENT_USER, bundle::registry_key().c_str(), name, REG_DWORD, &value, sizeof(value)) != ERROR_SUCCESS)
         throw std::runtime_error("Could not save the update settings.");
 }
 void dismissed() { SetEvent(finished); }
@@ -62,21 +62,23 @@ int apply_update(const wchar_t* verified_exe) {
     if (!GetWindowThreadProcessId(parent, &pid)) return -1;
     std::wstring line = bundle::quote(verified_exe) + L" --apply-update " + (portable ? L"Portable " : L"Standard ") +
         bundle::quote(install_folder.wstring()) + L" " + std::to_wstring(pid) + L" " + std::to_wstring(GetCurrentProcessId());
-    STARTUPINFOW si{sizeof(si)};
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
     PROCESS_INFORMATION pi{};
     if (!CreateProcessW(verified_exe, line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) return -1;
     CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
     return 1;
 }
 }
-void set_location(bool enabled, const std::filesystem::path& data, bool managed) {
+void set_location(bool enabled, const std::filesystem::path& updater, const std::filesystem::path& dll, bool managed) {
     externally_managed = managed;
     portable = enabled;
-    ini = data / L"updates.ini";
+    ini = updater / L"updates.ini";
+    library = dll;
     auto app = bundle::executable().parent_path();
     install_folder = portable ? app : app.parent_path();
 }
-bool configured() { return !externally_managed && sizeof(MMBC_FEED) > 1 && sizeof(MMBC_KEY) > 1; }
+bool configured() { return !externally_managed && sizeof(LAUNCHER_FEED) > 1 && sizeof(LAUNCHER_KEY) > 1; }
 bool automatic() { return configured() && setting(L"AutomaticChecks", 1) != 0; }
 void set_automatic(bool enabled) { record(L"AutomaticChecks", enabled); }
 
@@ -100,7 +102,8 @@ void check(HWND owner, bool manual) {
     if (!cancel_event) throw std::runtime_error("Cannot start an update check.");
     std::wstring args = L"\"" + std::wstring(exe) + L"\" --check-release " +
         std::to_wstring(reinterpret_cast<UINT_PTR>(owner)) + (manual ? L" manual " : L" scheduled ") + std::to_wstring(sequence_number);
-    STARTUPINFOW si{sizeof(si)};
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
     PROCESS_INFORMATION pi{};
     if (!CreateProcessW(exe, args.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) {
         cancel();
@@ -116,7 +119,7 @@ int worker(HWND owner, bool manual, DWORD sequence) {
     DWORD pid = 0;
     wchar_t type[80]{};
     GetClassNameW(owner, type, 80);
-    std::wstring expected = L"MegaManBattleChaseRecompLauncher";
+    std::wstring expected = bundle::window_class();
     if (portable) {
         auto folder = bundle::executable().parent_path().wstring();
         CharLowerBuffW(folder.data(), static_cast<DWORD>(folder.size()));
@@ -130,20 +133,21 @@ int worker(HWND owner, bool manual, DWORD sequence) {
     HANDLE stop = OpenEventW(SYNCHRONIZE, FALSE, event_name(pid, sequence).c_str());
     finished = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!host || !stop || !finished) return 2;
-    auto dll = bundle::executable().parent_path() / L"WinSparkle.dll";
-    if (!LoadLibraryExW(dll.c_str(), nullptr, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32)) {
+    if (library.empty() || !LoadLibraryExW(library.c_str(), nullptr, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32)) {
         if (manual) MessageBoxW(owner, L"Windows could not open the updater. Run the launcher installation again to repair it.",
-                                L"Mega Man Battle & Chase Recomp", MB_ICONERROR);
+                                GAME_APP_W, MB_ICONERROR);
         return 2;
     }
     win_sparkle_config_methods_t config{config_read, config_write, config_delete, nullptr};
     if (portable) win_sparkle_set_config_methods(&config);
-    else win_sparkle_set_registry_path("Software\\Mega Man Battle & Chase Recomp\\WinSparkle");
-    // WinSparkle's dialog reads "&" in a name as a keyboard-shortcut marker and drops it.
-    win_sparkle_set_app_details(L"Mega Man Battle and Chase Recomp", L"Mega Man Battle and Chase Recomp", MMBC_VERSION_W);
-    win_sparkle_set_app_build_version(MMBC_BUILD_W);
-    win_sparkle_set_appcast_url(MMBC_FEED);
-    if (!win_sparkle_set_eddsa_public_key(MMBC_KEY)) return 2;
+    else {
+        auto key = bundle::registry_key() + L"\\WinSparkle";
+        win_sparkle_set_registry_path(std::string(key.begin(), key.end()).c_str());
+    }
+    win_sparkle_set_app_details(GAME_UPDATER_NAME_W, GAME_UPDATER_NAME_W, LAUNCHER_VERSION_W);
+    win_sparkle_set_app_build_version(LAUNCHER_BUILD_W);
+    win_sparkle_set_appcast_url(LAUNCHER_FEED);
+    if (!win_sparkle_set_eddsa_public_key(LAUNCHER_KEY)) return 2;
     // The launcher owns the daily schedule and the player's preference.
     win_sparkle_set_automatic_check_for_updates(0);
     win_sparkle_set_can_shutdown_callback(may_install);

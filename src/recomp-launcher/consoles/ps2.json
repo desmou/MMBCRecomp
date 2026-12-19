@@ -1,0 +1,672 @@
+{
+  "console": "ps2",
+  "system": "PlayStation 2",
+  "region": "{serial}",
+  "source": "translator",
+  "scripts_needed": [
+    "scripts/prepare_windows.ps1",
+    "scripts/build_game.sh"
+  ],
+  "linux_scripts_needed": [
+    "scripts/prepare_linux.sh"
+  ],
+  "scale": [
+    1,
+    6
+  ],
+  "settings_in_build": false,
+  "play_window": "mode",
+  "kept_disc": "{region}/{game_dir}/disc.iso",
+  "build_action": "rebuild",
+  "saves_folder": "",
+  "texts": {
+    "game": "The game saves to a {system} memory card file. F5 makes a quick save of the whole game and F8 loads it.",
+    "during_play": "During play:  F1 quick menu  ·  F2 picture look  ·  F5 quick save  ·  F8 quick load\nF9 problem report  ·  F11 or Alt+Enter full screen",
+    "controls": "A controller works as soon as it is plugged in. Edit keys opens keys.ini, where each button of the game's controller has its keys and mouse buttons.",
+    "controls_unlocked": "Or during play: F1, then Keys.",
+    "picture_note": "During play, F1 opens the quick menu with the same settings.",
+    "build": "Rebuild game compiles the vector programs recorded while you played into the game, which makes those scenes run faster.",
+    "build_button": "Rebuild game"
+  },
+  "ready": {
+    "line": "{serial}",
+    "prefix": false,
+    "windows": [
+      "{build_dir}/ps2run.exe",
+      "{build_dir}/SDL2.dll",
+      "{game_dir}/disc.iso"
+    ],
+    "linux": [
+      "{build_dir}/ps2run",
+      "{game_dir}/disc.iso"
+    ]
+  },
+  "keys_file": "{user}/keys.ini",
+  "keys_template": "scripts/keys.ini",
+  "player_files": [
+    "launcher.ini",
+    "keys.ini",
+    "Memory Cards",
+    "states",
+    "reports",
+    "switches.txt"
+  ],
+  "setup": {
+    "windows": [
+      "{system32}\\WindowsPowerShell/v1.0/powershell.exe",
+      "-NoLogo",
+      "-NoProfile",
+      "-NonInteractive",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "{source}\\scripts/prepare_windows.ps1",
+      "-BuildRoot",
+      "{root}",
+      {
+        "if": "managed",
+        "then": [
+          "-Managed",
+          {
+            "if": "built",
+            "then": [
+              "-Built"
+            ]
+          }
+        ]
+      },
+      {
+        "if": "reuse",
+        "then": [
+          "-Reuse",
+          "{input}"
+        ],
+        "else": [
+          "-Image",
+          "{input}"
+        ]
+      }
+    ],
+    "linux": [
+      "{bash}",
+      "{source}/scripts/prepare_linux.sh",
+      "--build-root",
+      "{root}",
+      {
+        "if": "reuse",
+        "then": [
+          "--reuse",
+          "{input}"
+        ],
+        "else": [
+          "--image",
+          "{input}"
+        ]
+      },
+      {
+        "if": "built",
+        "then": [
+          "--built"
+        ]
+      }
+    ]
+  },
+  "play": {
+    "windows": [
+      "{region}\\{build_dir}/ps2run.exe",
+      "--disc",
+      "{game_dir}/disc.iso",
+      "--game-dir",
+      "{game_dir}",
+      "{settings}",
+      "--quick-dir",
+      "{user}",
+      "--memcard",
+      "{user}\\Memory Cards/{memory_card}",
+      "{extra}"
+    ],
+    "linux": [
+      "{region}/{build_dir}/ps2run",
+      "--disc",
+      "{game_dir}/disc.iso",
+      "--game-dir",
+      "{game_dir}",
+      "{settings}",
+      "--quick-dir",
+      "{user}",
+      "--memcard",
+      "{user}/Memory Cards/{memory_card}",
+      "{extra}"
+    ],
+    "folder": "{region}"
+  },
+  "verify": {
+    "windows": [
+      "{region}\\{build_dir}/ps2run.exe",
+      "--disc",
+      "{game_dir}/disc.iso",
+      "--game-dir",
+      "{game_dir}",
+      "--frames",
+      "600"
+    ],
+    "linux": [
+      "{region}/{build_dir}/ps2run",
+      "--disc",
+      "{game_dir}/disc.iso",
+      "--game-dir",
+      "{game_dir}",
+      "--frames",
+      "600"
+    ],
+    "folder": "{region}",
+    "passed": "The game ran its first 600 pictures.",
+    "failed": "The game did not run its first 600 pictures",
+    "expect": [
+      "frame limit reached"
+    ],
+    "exit_checked": false,
+    "windows_exit_only": true
+  },
+  "environment": [
+    {
+      "name": "{env}_TOOL_CACHE",
+      "value": "{tools}"
+    },
+    {
+      "name": "PS2_VU_CXX",
+      "value": "{tools}\\portable/llvm-mingw/bin/clang++.exe",
+      "file": true,
+      "os": "windows"
+    },
+    {
+      "name": "PS2_WINDOW_TITLE",
+      "value": "{title}"
+    },
+    {
+      "name": "SDL_AUDIODRIVER",
+      "value": "dummy",
+      "if": "no_audio"
+    }
+  ],
+  "settings": [
+    {
+      "name": "scale",
+      "label": "Resolution",
+      "page": "display",
+      "slot": 1,
+      "store": "keys",
+      "key": "scale",
+      "choices": [
+        {
+          "label": "@picture.sizes.0",
+          "value": "1"
+        },
+        {
+          "label": "@picture.sizes.1",
+          "value": "2"
+        },
+        {
+          "label": "@picture.sizes.2",
+          "value": "3"
+        },
+        {
+          "label": "@picture.sizes.3",
+          "value": "4"
+        },
+        {
+          "label": "@picture.sizes.4",
+          "value": "5"
+        },
+        {
+          "label": "@picture.sizes.5",
+          "value": "6"
+        }
+      ],
+      "default": "1",
+      "automatic": "scale"
+    },
+    {
+      "name": "fps",
+      "label": "Frame rate",
+      "page": "display",
+      "slot": 2,
+      "store": "keys",
+      "key": "fps",
+      "choices": [
+        {
+          "label": "Original (60 fps)",
+          "value": "off",
+          "play": "off|60"
+        },
+        {
+          "label": "120 fps",
+          "value": "120"
+        },
+        {
+          "label": "180 fps",
+          "value": "180"
+        },
+        {
+          "label": "240 fps",
+          "value": "240"
+        }
+      ],
+      "default": "off",
+      "automatic": "rate",
+      "other": {
+        "least": 70,
+        "most": 480,
+        "label": "{} fps"
+      }
+    },
+    {
+      "name": "look",
+      "label": "Picture look",
+      "page": "picture",
+      "slot": 0,
+      "store": "keys",
+      "key": "look",
+      "choices": [
+        {
+          "label": "Sharp + smooth edges",
+          "value": "sharp_edges",
+          "reads": "5"
+        },
+        {
+          "label": "Sharp",
+          "value": "sharp",
+          "reads": "4"
+        },
+        {
+          "label": "Crisp",
+          "value": "crisp",
+          "reads": "0"
+        },
+        {
+          "label": "Crisp + smooth edges",
+          "value": "crisp_edges",
+          "reads": "1"
+        },
+        {
+          "label": "Soft",
+          "value": "soft",
+          "reads": "2"
+        },
+        {
+          "label": "Soft + smooth edges",
+          "value": "soft_edges",
+          "reads": "3"
+        }
+      ],
+      "default": "sharp_edges"
+    },
+    {
+      "name": "sharp_2d",
+      "label": "Text and menus",
+      "page": "picture",
+      "slot": 1,
+      "store": "keys",
+      "key": "sharp_2d",
+      "choices": [
+        {
+          "label": "Soft",
+          "value": "soft",
+          "reads": "0"
+        },
+        {
+          "label": "Sharp",
+          "value": "sharp",
+          "reads": "1"
+        },
+        {
+          "label": "Sharpest",
+          "value": "sharpest",
+          "reads": "2"
+        }
+      ],
+      "default": "sharp"
+    },
+    {
+      "name": "aspect",
+      "label": "Aspect ratio",
+      "page": "display",
+      "slot": 3,
+      "store": "keys",
+      "key": "widescreen",
+      "choices": [
+        {
+          "label": "Original (4:3)",
+          "value": "off",
+          "play": "4:3"
+        },
+        {
+          "label": "Widescreen (16:9)",
+          "value": "on",
+          "reads": "1|yes|169",
+          "play": "16:9"
+        },
+        {
+          "label": "Ultrawide (fills the window)",
+          "value": "ultrawide",
+          "reads": "2|fill",
+          "play": "ultrawide",
+          "when": "picture.ultrawide"
+        }
+      ],
+      "default": "off"
+    },
+    {
+      "name": "vsync",
+      "label": "VSync",
+      "page": "display",
+      "slot": 4,
+      "store": "keys",
+      "key": "vsync",
+      "choices": [
+        {
+          "label": "Fast (no tearing, no waiting)",
+          "value": "fast"
+        },
+        {
+          "label": "On (waits for the screen)",
+          "value": "on",
+          "reads": "1|yes"
+        },
+        {
+          "label": "Off (tearing allowed)",
+          "value": "off",
+          "reads": "0|no"
+        }
+      ],
+      "default": "fast"
+    },
+    {
+      "name": "fps_counter",
+      "label": "FPS counter",
+      "page": "picture",
+      "slot": 2,
+      "store": "keys",
+      "key": "show_fps",
+      "choices": [
+        {
+          "label": "Off",
+          "value": "off",
+          "reads": "0"
+        },
+        {
+          "label": "Frame rates",
+          "value": "on",
+          "reads": "1"
+        },
+        {
+          "label": "Rates and frame times",
+          "value": "graph",
+          "reads": "2"
+        }
+      ],
+      "default": "off"
+    },
+    {
+      "name": "stick_deadzone",
+      "label": "Stick dead zone",
+      "page": "controls",
+      "slot": 0,
+      "store": "keys",
+      "key": "stick_deadzone",
+      "choices": [
+        {
+          "label": "The game's own",
+          "value": "0"
+        },
+        {
+          "label": "5%",
+          "value": "5"
+        },
+        {
+          "label": "10%",
+          "value": "10"
+        },
+        {
+          "label": "15%",
+          "value": "15"
+        },
+        {
+          "label": "20%",
+          "value": "20"
+        },
+        {
+          "label": "25%",
+          "value": "25"
+        },
+        {
+          "label": "30%",
+          "value": "30"
+        }
+      ],
+      "default": "0",
+      "other": {
+        "least": 0,
+        "most": 99,
+        "cap": 50,
+        "digits": 2,
+        "label": "{}%"
+      }
+    },
+    {
+      "name": "hdr",
+      "label": "HDR",
+      "page": "picture",
+      "slot": 3,
+      "store": "keys",
+      "key": "hdr",
+      "linux": false,
+      "choices": [
+        {
+          "label": "Off",
+          "value": "off"
+        },
+        {
+          "label": "On (needs Windows' Use HDR)",
+          "value": "on",
+          "reads": "1|yes|auto"
+        }
+      ],
+      "default": "off"
+    },
+    {
+      "name": "hdr_paper_white",
+      "label": "HDR paper white",
+      "page": "picture",
+      "slot": 4,
+      "store": "keys",
+      "key": "hdr_paper_white",
+      "linux": false,
+      "choices": [
+        {
+          "label": "Windows' SDR brightness",
+          "value": "windows",
+          "reads": "auto|0"
+        },
+        {
+          "label": "80 nits",
+          "value": "80"
+        },
+        {
+          "label": "100 nits",
+          "value": "100"
+        },
+        {
+          "label": "120 nits",
+          "value": "120"
+        },
+        {
+          "label": "160 nits",
+          "value": "160"
+        },
+        {
+          "label": "200 nits",
+          "value": "200"
+        },
+        {
+          "label": "240 nits",
+          "value": "240"
+        },
+        {
+          "label": "280 nits",
+          "value": "280"
+        },
+        {
+          "label": "320 nits",
+          "value": "320"
+        },
+        {
+          "label": "400 nits",
+          "value": "400"
+        }
+      ],
+      "default": "windows",
+      "other": {
+        "least": 40,
+        "most": 1000,
+        "digits": 4,
+        "suffix": "nits",
+        "label": "{} nits"
+      }
+    },
+    {
+      "name": "hdr_peak",
+      "label": "HDR highlights",
+      "page": "picture",
+      "slot": 5,
+      "store": "keys",
+      "key": "hdr_peak",
+      "linux": false,
+      "choices": [
+        {
+          "label": "Not raised",
+          "value": "off",
+          "reads": "0|no"
+        },
+        {
+          "label": "Up to 400 nits",
+          "value": "400"
+        },
+        {
+          "label": "Up to 600 nits",
+          "value": "600"
+        },
+        {
+          "label": "Up to 800 nits",
+          "value": "800"
+        },
+        {
+          "label": "Up to 1000 nits",
+          "value": "1000"
+        },
+        {
+          "label": "Up to 1500 nits",
+          "value": "1500"
+        },
+        {
+          "label": "Up to 2000 nits",
+          "value": "2000"
+        }
+      ],
+      "default": "600",
+      "other": {
+        "least": 100,
+        "most": 10000,
+        "digits": 5,
+        "suffix": "nits",
+        "label": "Up to {} nits"
+      }
+    },
+    {
+      "name": "button_prompts",
+      "label": "Button prompts",
+      "page": "controls",
+      "slot": 1,
+      "store": "keys",
+      "key": "button_prompts",
+      "choices": [
+        {
+          "label": "Automatic (as your controller)",
+          "value": "auto",
+          "reads": "automatic"
+        },
+        {
+          "label": "The game's own",
+          "value": "original",
+          "reads": "game|ps2"
+        },
+        {
+          "label": "PlayStation",
+          "value": "playstation",
+          "reads": "ps|psx"
+        },
+        {
+          "label": "Xbox",
+          "value": "xbox"
+        },
+        {
+          "label": "Nintendo Switch",
+          "value": "switch",
+          "reads": "nintendo|nintendoswitch"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "name": "window",
+      "label": "Window mode",
+      "page": "display",
+      "slot": 0,
+      "store": "launcher",
+      "key": "Fullscreen",
+      "play_kept": false,
+      "choices": [
+        {
+          "label": "Windowed",
+          "value": "0",
+          "args": "--window",
+          "play": "--windowed"
+        },
+        {
+          "label": "Fullscreen",
+          "value": "1",
+          "args": "--fullscreen",
+          "play": "--fullscreen"
+        }
+      ],
+      "default": "0"
+    }
+  ],
+  "game_settings": {
+    "store": "keys",
+    "choices": [
+      "on",
+      "off"
+    ],
+    "reads": {
+      "on": "1|yes",
+      "off": "0|no"
+    }
+  },
+  "folders_made": [
+    "Memory Cards"
+  ],
+  "renamed": [],
+  "legacy_linux_tools": "",
+  "files": [],
+  "linux_usage": {
+    "play": "[--fullscreen] [--scale=1-6] [--fps=off|120|180|240] [--aspect={aspects}] [...]",
+    "kept": "start the game; a setting given here is kept in keys.ini",
+    "verify": "run the game's first 600 pictures without a window, as setup does at the end",
+    "keys": "open keys.ini (keys and graphics settings)",
+    "end": "--portable keeps the game and saves in a Data folder beside this program. In play, F1 opens the quick menu\n(resolution, {quick_menu}), F11 switches full screen, F5 and F8 quick save and load.\n",
+    "folders": "Game:          {region}\nMemory card:   {user}/Memory Cards/{memory_card}\nSettings:      {user}/keys.ini\nQuick saves:   {user}/states\nLogs:          {logs}\n"
+  },
+  "done_kept": "{game_dir}/disc.iso",
+  "support_files": {}
+}

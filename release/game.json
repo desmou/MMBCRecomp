@@ -1,0 +1,4105 @@
+{
+  "console": "ps1",
+  "app": "Mega Man Battle & Chase Recomp",
+  "title": "Mega Man Battle & Chase",
+  "disc": "Mega Man Battle & Chase (Europe)",
+  "region": "Europe",
+  "serial": "SLES-00766",
+  "system": "PlayStation",
+  "repository": "desmou/MMBCRecomp",
+  "files": "Mega-Man-Battle-and-Chase-Recomp",
+  "id": "mega-man-battle-and-chase-recomp",
+  "env": "MMBC",
+  "short": "mmbc",
+  "names": "MegaManBattleChaseRecomp",
+  "program": "Mega_Man_-_Battle___Chase",
+  "disc_cue": "Mega Man - Battle & Chase (Europe).cue",
+  "disc_bin": "Mega Man - Battle & Chase (Europe).bin",
+  "scripts": [
+    "scripts/prepare_windows.ps1"
+  ],
+  "linux_scripts": [
+    "scripts/prepare_linux.sh"
+  ],
+  "source_bundle": "release/source_bundle.py",
+  "picture": {
+    "lines": 240,
+    "ultrawide": false
+  },
+  "display_hint": "Widescreen shows more of the course in races. A higher frame rate adds in-between images of races with OpenGL, and none while Widescreen is on.",
+  "picture_hint": "PGXP keeps the 3D steady with OpenGL: no jumping corners or bending textures. Full also keeps small polygons from flickering out.",
+  "setup_space": "about 1.2 GB beyond the disc image, 1 GB more on the system drive while the game builds,",
+  "disc_formats": [
+    "cue",
+    "chd"
+  ],
+  "build_time": "a few minutes",
+  "options": [],
+  "settings": [
+    {
+      "name": "fps",
+      "label": "Frame rate (experimental)",
+      "page": "display",
+      "slot": 3,
+      "store": "file",
+      "file": "state",
+      "key": "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+      "quoted": true,
+      "absent": [
+        [
+          "state",
+          "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+          "false"
+        ],
+        [
+          "state",
+          "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+          "\"display\""
+        ]
+      ],
+      "choices": [
+        {
+          "label": "Original (off)",
+          "value": "0",
+          "play": "off",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "false"
+            ],
+            [
+              "settings",
+              "video.render_thread",
+              "false"
+            ],
+            [
+              "settings",
+              "video.present_thread",
+              "false"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "!true"
+            ]
+          ]
+        },
+        {
+          "label": "The screen's refresh rate",
+          "value": "-1",
+          "play": "display",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "\"display\""
+            ],
+            [
+              "settings",
+              "video.render_thread",
+              "true"
+            ],
+            [
+              "settings",
+              "video.present_thread",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "display"
+            ]
+          ]
+        },
+        {
+          "label": "120 fps",
+          "value": "120",
+          "play": "120",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "\"120\""
+            ],
+            [
+              "settings",
+              "video.render_thread",
+              "true"
+            ],
+            [
+              "settings",
+              "video.present_thread",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "120"
+            ]
+          ]
+        },
+        {
+          "label": "144 fps",
+          "value": "144",
+          "play": "144",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "\"144\""
+            ],
+            [
+              "settings",
+              "video.render_thread",
+              "true"
+            ],
+            [
+              "settings",
+              "video.present_thread",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "144"
+            ]
+          ]
+        },
+        {
+          "label": "165 fps",
+          "value": "165",
+          "play": "165",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "\"165\""
+            ],
+            [
+              "settings",
+              "video.render_thread",
+              "true"
+            ],
+            [
+              "settings",
+              "video.present_thread",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "165"
+            ]
+          ]
+        },
+        {
+          "label": "180 fps",
+          "value": "180",
+          "play": "180",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "\"180\""
+            ],
+            [
+              "settings",
+              "video.render_thread",
+              "true"
+            ],
+            [
+              "settings",
+              "video.present_thread",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "180"
+            ]
+          ]
+        },
+        {
+          "label": "240 fps",
+          "value": "240",
+          "play": "240",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "\"240\""
+            ],
+            [
+              "settings",
+              "video.render_thread",
+              "true"
+            ],
+            [
+              "settings",
+              "video.present_thread",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "240"
+            ]
+          ]
+        },
+        {
+          "label": "360 fps",
+          "value": "360",
+          "play": "360",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "\"360\""
+            ],
+            [
+              "settings",
+              "video.render_thread",
+              "true"
+            ],
+            [
+              "settings",
+              "video.present_thread",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.high-frame-rate/high-frame-rate.values.frame-rate",
+              "360"
+            ]
+          ]
+        }
+      ],
+      "other": {
+        "least": 1,
+        "most": 2147483647,
+        "label": "{} fps",
+        "sets": [
+          [
+            "state",
+            "@sles-00766.enhancement.high-frame-rate/high-frame-rate.enabled",
+            "true"
+          ],
+          [
+            "settings",
+            "video.render_thread",
+            "true"
+          ],
+          [
+            "settings",
+            "video.present_thread",
+            "true"
+          ]
+        ]
+      },
+      "default": "0"
+    },
+    {
+      "name": "aspect",
+      "label": "Aspect ratio",
+      "page": "display",
+      "slot": 4,
+      "store": "file",
+      "file": "state",
+      "choices": [
+        {
+          "label": "Original (4:3)",
+          "value": "0",
+          "play": "4:3",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.widescreen/widescreen.enabled",
+              "false"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.widescreen/widescreen.enabled",
+              "!true"
+            ]
+          ]
+        },
+        {
+          "label": "Widescreen (16:9, experimental)",
+          "value": "1",
+          "play": "16:9",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.widescreen/widescreen.enabled",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.widescreen/widescreen.enabled",
+              "true"
+            ]
+          ]
+        }
+      ],
+      "default": "0"
+    },
+    {
+      "name": "loads",
+      "label": "Shorter loads",
+      "page": "game",
+      "slot": 0,
+      "store": "file",
+      "file": "state",
+      "absent": [
+        [
+          "state",
+          "@sles-00766.enhancement.loading/loading.enabled",
+          "true"
+        ]
+      ],
+      "choices": [
+        {
+          "label": "On (data from memory)",
+          "value": "1",
+          "play": "--shorter-loads=on",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.loading/loading.enabled",
+              "true"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.loading/loading.enabled",
+              "true"
+            ]
+          ]
+        },
+        {
+          "label": "Off (the original CD drive)",
+          "value": "0",
+          "play": "--shorter-loads=off",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.loading/loading.enabled",
+              "false"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.loading/loading.enabled",
+              "!true"
+            ]
+          ]
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "name": "rumble",
+      "label": "Rumble",
+      "page": "controls",
+      "slot": 0,
+      "store": "file",
+      "file": "state",
+      "absent": [
+        [
+          "state",
+          "@sles-00766.enhancement.rumble/rumble.enabled",
+          "true"
+        ],
+        [
+          "state",
+          "@sles-00766.enhancement.rumble/rumble.values.strength",
+          "\"medium\""
+        ]
+      ],
+      "choices": [
+        {
+          "label": "Medium",
+          "value": "2",
+          "play": "medium",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.values.strength",
+              "\"medium\""
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.enabled",
+              "true"
+            ]
+          ]
+        },
+        {
+          "label": "High",
+          "value": "3",
+          "play": "high",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.values.strength",
+              "\"high\""
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.values.strength",
+              "high"
+            ]
+          ]
+        },
+        {
+          "label": "Low",
+          "value": "1",
+          "play": "low",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.values.strength",
+              "\"low\""
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.enabled",
+              "true"
+            ],
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.values.strength",
+              "low"
+            ]
+          ]
+        },
+        {
+          "label": "Off",
+          "value": "0",
+          "play": "off",
+          "sets": [
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.enabled",
+              "false"
+            ]
+          ],
+          "match": [
+            [
+              "state",
+              "@sles-00766.enhancement.rumble/rumble.enabled",
+              "!true"
+            ]
+          ]
+        }
+      ],
+      "default": "2"
+    }
+  ],
+  "maintainer_folder": "mmbc-recomp",
+  "art": {
+    "title": [
+      "MEGA MAN",
+      "BATTLE &",
+      "CHASE"
+    ],
+    "recomp": "inline",
+    "colors": {
+      "background": "#0a1026",
+      "panel": "#0f1734",
+      "input": "#172144",
+      "white": "#eef2fc",
+      "secondary": "#a8b4d6",
+      "accent": "#ff5c54",
+      "action": "#ffc440",
+      "action_pressed": "#eeaa28",
+      "action_hover": "#ffd678",
+      "ink": "#171b21",
+      "card_rule": "#303e68",
+      "frame_edge": "#2e3c66",
+      "field_edge": "#364670",
+      "sidebar_rule": "#2e3c64",
+      "logo_mark": "#5ca0ff",
+      "footer": "#0e1632",
+      "footer_rule": "#34426a",
+      "disabled_text": "#828eb0",
+      "disabled_accent": "#242e50",
+      "nav_current": "#381e3e",
+      "nav_pressed": "#28345c",
+      "nav_hover": "#202c52",
+      "nav_rest": "#172144",
+      "nav_rule": "#3a4870",
+      "button_edge": "#384872",
+      "hero_from": "#ff141e44",
+      "hero_to": "#ff0b1028",
+      "hero_dots": "#446078be",
+      "hero_grid": "#2e485ca0",
+      "hero_rows": "#2e485ca0",
+      "halo": "#78962446",
+      "halo_edge": "#00141e44",
+      "ring": "#aa4660a0",
+      "ring_light": "#d296beff",
+      "ring_red": "#ebff5c54",
+      "tick_major": "#aa8caae6",
+      "tick_minor": "#508caae6",
+      "callout_line": "#5a78a0ff",
+      "callout_dot": "#e6ff5c54",
+      "callout_low": "#5a78a0ff",
+      "sidebar_from": "#ff162046",
+      "sidebar_to": "#ff0c122a",
+      "sidebar_corner": "#ff172248",
+      "sidebar_stripes": "#6e3c4c80"
+    },
+    "emblem": {
+      "items": [
+        {
+          "kind": "ellipse",
+          "box": [
+            -22,
+            -22,
+            44,
+            44
+          ],
+          "color": "#ffe1e9ff"
+        },
+        {
+          "kind": "ellipse",
+          "box": [
+            -17,
+            -17,
+            34,
+            34
+          ],
+          "color": "#ff0e1634"
+        },
+        {
+          "kind": "ellipse",
+          "box": [
+            -15,
+            -15,
+            30,
+            30
+          ],
+          "color": "#ff2e68d6"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              -6.55670817e-07,
+              -15
+            ]
+          ],
+          "width": 2.4000001,
+          "color": "#ff0e1634"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              14.2658482,
+              -4.63525486
+            ]
+          ],
+          "width": 2.4000001,
+          "color": "#ff0e1634"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              8.81677818,
+              12.1352549
+            ]
+          ],
+          "width": 2.4000001,
+          "color": "#ff0e1634"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              -8.81678104,
+              12.135253
+            ]
+          ],
+          "width": 2.4000001,
+          "color": "#ff0e1634"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              -14.2658482,
+              -4.63525438
+            ]
+          ],
+          "width": 2.4000001,
+          "color": "#ff0e1634"
+        },
+        {
+          "kind": "ellipse",
+          "box": [
+            -4,
+            -4,
+            8,
+            8
+          ],
+          "color": "#ffe1e9ff"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              8.72000027,
+              -30.2000008
+            ],
+            [
+              -9.8399992,
+              3.9000001
+            ],
+            [
+              -0.559999943,
+              3.9000001
+            ],
+            [
+              -7.51999998,
+              31.4000015
+            ],
+            [
+              13.3599997,
+              -4.9000001
+            ],
+            [
+              4.07999992,
+              -4.9000001
+            ]
+          ],
+          "color": "#ff0e1634"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              7,
+              -28
+            ],
+            [
+              -9,
+              3
+            ],
+            [
+              -1,
+              3
+            ],
+            [
+              -7,
+              28
+            ],
+            [
+              11,
+              -5
+            ],
+            [
+              3,
+              -5
+            ]
+          ],
+          "color": "#ffffc838"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              7,
+              -28
+            ],
+            [
+              -9,
+              3
+            ]
+          ],
+          "width": 0.5,
+          "color": "#c8fff0be"
+        }
+      ]
+    },
+    "picture": [
+      {
+        "kind": "clip",
+        "box": [
+          345,
+          19,
+          630,
+          474
+        ],
+        "items": [
+          {
+            "kind": "gradient",
+            "box": [
+              345,
+              19,
+              630,
+              475
+            ],
+            "fill": [
+              345,
+              19,
+              630,
+              474
+            ],
+            "from": "#ff141e44",
+            "to": "#ff0b1028",
+            "angle": 35
+          },
+          {
+            "kind": "dots",
+            "x": [
+              345,
+              975,
+              28
+            ],
+            "y": [
+              25,
+              300,
+              28
+            ],
+            "size": 1.20000005,
+            "color": "#446078be"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                380,
+                70
+              ],
+              [
+                492,
+                70
+              ]
+            ],
+            "width": 1.20000005,
+            "color": "#5a78a0ff"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                404,
+                96
+              ],
+              [
+                470,
+                96
+              ]
+            ],
+            "width": 1.20000005,
+            "color": "#5a78a0ff"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                362,
+                140
+              ],
+              [
+                452,
+                140
+              ]
+            ],
+            "width": 1.20000005,
+            "color": "#5a78a0ff"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                390,
+                252
+              ],
+              [
+                488,
+                252
+              ]
+            ],
+            "width": 1.20000005,
+            "color": "#5a78a0ff"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                842,
+                86
+              ],
+              [
+                958,
+                86
+              ]
+            ],
+            "width": 1.20000005,
+            "color": "#5a78a0ff"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                866,
+                118
+              ],
+              [
+                946,
+                118
+              ]
+            ],
+            "width": 1.20000005,
+            "color": "#5a78a0ff"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                852,
+                176
+              ],
+              [
+                970,
+                176
+              ]
+            ],
+            "width": 1.20000005,
+            "color": "#5a78a0ff"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                838,
+                226
+              ],
+              [
+                920,
+                226
+              ]
+            ],
+            "width": 1.20000005,
+            "color": "#5a78a0ff"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                547.900024,
+                304
+              ],
+              [
+                115,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                562.200012,
+                304
+              ],
+              [
+                170,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                576.5,
+                304
+              ],
+              [
+                225,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                590.799988,
+                304
+              ],
+              [
+                280,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                605.099976,
+                304
+              ],
+              [
+                335,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                619.400024,
+                304
+              ],
+              [
+                390,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                633.700012,
+                304
+              ],
+              [
+                445,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                648,
+                304
+              ],
+              [
+                500,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                662.299988,
+                304
+              ],
+              [
+                555,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                676.599976,
+                304
+              ],
+              [
+                610,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                690.900024,
+                304
+              ],
+              [
+                665,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                705.200012,
+                304
+              ],
+              [
+                720,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                719.5,
+                304
+              ],
+              [
+                775,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                733.799988,
+                304
+              ],
+              [
+                830,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                748.099976,
+                304
+              ],
+              [
+                885,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                762.400024,
+                304
+              ],
+              [
+                940,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                776.700012,
+                304
+              ],
+              [
+                995,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                791,
+                304
+              ],
+              [
+                1050,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                805.299988,
+                304
+              ],
+              [
+                1105,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                819.599976,
+                304
+              ],
+              [
+                1160,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                833.900024,
+                304
+              ],
+              [
+                1215,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                848.200012,
+                304
+              ],
+              [
+                1270,
+                493
+              ]
+            ],
+            "width": 1,
+            "color": "#2e485ca0"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                686,
+                304
+              ],
+              [
+                714,
+                304
+              ],
+              [
+                980,
+                493
+              ],
+              [
+                520,
+                493
+              ]
+            ],
+            "color": "#781c2446"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                686,
+                304
+              ],
+              [
+                685.153076,
+                304.964294
+              ],
+              [
+                683.020447,
+                304.964294
+              ],
+              [
+                684,
+                304
+              ]
+            ],
+            "color": "#beff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                714,
+                304
+              ],
+              [
+                715.357117,
+                304.964294
+              ],
+              [
+                717.489746,
+                304.964294
+              ],
+              [
+                716,
+                304
+              ]
+            ],
+            "color": "#beff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                699.400024,
+                304
+              ],
+              [
+                700.599976,
+                304
+              ],
+              [
+                700.870422,
+                304.964294
+              ],
+              [
+                699.639832,
+                304.964294
+              ]
+            ],
+            "color": "#7dffd678"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                685.153076,
+                304.964294
+              ],
+              [
+                682.612244,
+                307.857147
+              ],
+              [
+                680.081604,
+                307.857147
+              ],
+              [
+                683.020447,
+                304.964294
+              ]
+            ],
+            "color": "#bde8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                715.357117,
+                304.964294
+              ],
+              [
+                719.428589,
+                307.857147
+              ],
+              [
+                721.959229,
+                307.857147
+              ],
+              [
+                717.489746,
+                304.964294
+              ]
+            ],
+            "color": "#bde8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                682.612244,
+                307.857147
+              ],
+              [
+                678.377563,
+                312.678558
+              ],
+              [
+                675.183716,
+                312.678558
+              ],
+              [
+                680.081604,
+                307.857147
+              ]
+            ],
+            "color": "#bbff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                719.428589,
+                307.857147
+              ],
+              [
+                726.214294,
+                312.678558
+              ],
+              [
+                729.408142,
+                312.678558
+              ],
+              [
+                721.959229,
+                307.857147
+              ]
+            ],
+            "color": "#bbff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                700.359131,
+                307.857147
+              ],
+              [
+                701.681641,
+                307.857147
+              ],
+              [
+                703.03363,
+                312.678558
+              ],
+              [
+                701.558167,
+                312.678558
+              ]
+            ],
+            "color": "#7bffd678"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                678.377563,
+                312.678558
+              ],
+              [
+                672.448975,
+                319.428558
+              ],
+              [
+                668.326538,
+                319.428558
+              ],
+              [
+                675.183716,
+                312.678558
+              ]
+            ],
+            "color": "#b8e8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                726.214294,
+                312.678558
+              ],
+              [
+                735.714294,
+                319.428558
+              ],
+              [
+                739.836731,
+                319.428558
+              ],
+              [
+                729.408142,
+                312.678558
+              ]
+            ],
+            "color": "#b8e8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                672.448975,
+                319.428558
+              ],
+              [
+                664.826538,
+                328.107147
+              ],
+              [
+                659.510193,
+                328.107147
+              ],
+              [
+                668.326538,
+                319.428558
+              ]
+            ],
+            "color": "#b4ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                735.714294,
+                319.428558
+              ],
+              [
+                747.928589,
+                328.107147
+              ],
+              [
+                753.244934,
+                328.107147
+              ],
+              [
+                739.836731,
+                319.428558
+              ]
+            ],
+            "color": "#b4ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                703.236755,
+                319.428558
+              ],
+              [
+                704.926575,
+                319.428558
+              ],
+              [
+                707.360229,
+                328.107147
+              ],
+              [
+                705.394897,
+                328.107147
+              ]
+            ],
+            "color": "#78ffd678"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                664.826538,
+                328.107147
+              ],
+              [
+                655.510193,
+                338.714294
+              ],
+              [
+                648.73468,
+                338.714294
+              ],
+              [
+                659.510193,
+                328.107147
+              ]
+            ],
+            "color": "#aee8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                747.928589,
+                328.107147
+              ],
+              [
+                762.857117,
+                338.714294
+              ],
+              [
+                769.632629,
+                338.714294
+              ],
+              [
+                753.244934,
+                328.107147
+              ]
+            ],
+            "color": "#aee8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                655.510193,
+                338.714294
+              ],
+              [
+                644.5,
+                351.25
+              ],
+              [
+                636,
+                351.25
+              ],
+              [
+                648.73468,
+                338.714294
+              ]
+            ],
+            "color": "#a7ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                762.857117,
+                338.714294
+              ],
+              [
+                780.5,
+                351.25
+              ],
+              [
+                789,
+                351.25
+              ],
+              [
+                769.632629,
+                338.714294
+              ]
+            ],
+            "color": "#a7ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                708.032654,
+                338.714294
+              ],
+              [
+                710.334656,
+                338.714294
+              ],
+              [
+                713.849976,
+                351.25
+              ],
+              [
+                711.150024,
+                351.25
+              ]
+            ],
+            "color": "#71ffd678"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                644.5,
+                351.25
+              ],
+              [
+                631.795898,
+                365.714294
+              ],
+              [
+                621.306091,
+                365.714294
+              ],
+              [
+                636,
+                351.25
+              ]
+            ],
+            "color": "#a0e8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                780.5,
+                351.25
+              ],
+              [
+                800.857178,
+                365.714294
+              ],
+              [
+                811.346985,
+                365.714294
+              ],
+              [
+                789,
+                351.25
+              ]
+            ],
+            "color": "#a0e8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                631.795898,
+                365.714294
+              ],
+              [
+                617.397949,
+                382.107147
+              ],
+              [
+                604.653076,
+                382.107147
+              ],
+              [
+                621.306091,
+                365.714294
+              ]
+            ],
+            "color": "#96ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                800.857178,
+                365.714294
+              ],
+              [
+                823.928589,
+                382.107147
+              ],
+              [
+                836.673462,
+                382.107147
+              ],
+              [
+                811.346985,
+                365.714294
+              ]
+            ],
+            "color": "#96ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                714.746948,
+                365.714294
+              ],
+              [
+                717.906128,
+                365.714294
+              ],
+              [
+                722.503052,
+                382.107147
+              ],
+              [
+                718.823486,
+                382.107147
+              ]
+            ],
+            "color": "#69ffd678"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                617.397949,
+                382.107147
+              ],
+              [
+                601.306152,
+                400.428589
+              ],
+              [
+                586.040833,
+                400.428589
+              ],
+              [
+                604.653076,
+                382.107147
+              ]
+            ],
+            "color": "#8ce8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                823.928589,
+                382.107147
+              ],
+              [
+                849.714294,
+                400.428589
+              ],
+              [
+                864.979614,
+                400.428589
+              ],
+              [
+                836.673462,
+                382.107147
+              ]
+            ],
+            "color": "#8ce8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                601.306152,
+                400.428589
+              ],
+              [
+                583.520386,
+                420.678558
+              ],
+              [
+                565.46936,
+                420.678558
+              ],
+              [
+                586.040833,
+                400.428589
+              ]
+            ],
+            "color": "#80ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                849.714294,
+                400.428589
+              ],
+              [
+                878.214233,
+                420.678558
+              ],
+              [
+                896.265259,
+                420.678558
+              ],
+              [
+                864.979614,
+                400.428589
+              ]
+            ],
+            "color": "#80ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                723.379639,
+                400.428589
+              ],
+              [
+                727.640869,
+                400.428589
+              ],
+              [
+                733.319336,
+                420.678558
+              ],
+              [
+                728.415283,
+                420.678558
+              ]
+            ],
+            "color": "#5effd678"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                583.520386,
+                420.678558
+              ],
+              [
+                564.040833,
+                442.857147
+              ],
+              [
+                542.938782,
+                442.857147
+              ],
+              [
+                565.46936,
+                420.678558
+              ]
+            ],
+            "color": "#73e8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                878.214233,
+                420.678558
+              ],
+              [
+                909.428589,
+                442.857147
+              ],
+              [
+                930.53064,
+                442.857147
+              ],
+              [
+                896.265259,
+                420.678558
+              ]
+            ],
+            "color": "#73e8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                564.040833,
+                442.857147
+              ],
+              [
+                542.867371,
+                466.964294
+              ],
+              [
+                518.448975,
+                466.964294
+              ],
+              [
+                542.938782,
+                442.857147
+              ]
+            ],
+            "color": "#65ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                909.428589,
+                442.857147
+              ],
+              [
+                943.357117,
+                466.964294
+              ],
+              [
+                967.775513,
+                466.964294
+              ],
+              [
+                930.53064,
+                442.857147
+              ]
+            ],
+            "color": "#65ff5c54"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                733.930664,
+                442.857147
+              ],
+              [
+                739.538818,
+                442.857147
+              ],
+              [
+                746.29895,
+                466.964294
+              ],
+              [
+                739.925537,
+                466.964294
+              ]
+            ],
+            "color": "#50ffd678"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                542.867371,
+                466.964294
+              ],
+              [
+                520,
+                493
+              ],
+              [
+                492,
+                493
+              ],
+              [
+                518.448975,
+                466.964294
+              ]
+            ],
+            "color": "#56e8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                943.357117,
+                466.964294
+              ],
+              [
+                980,
+                493
+              ],
+              [
+                1008,
+                493
+              ],
+              [
+                967.775513,
+                466.964294
+              ]
+            ],
+            "color": "#56e8eefc"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                707.799988,
+                367.100006
+              ],
+              [
+                728.799988,
+                360.700012
+              ],
+              [
+                749.799988,
+                367.100006
+              ],
+              [
+                740.349976,
+                367.100006
+              ],
+              [
+                728.799988,
+                363.580017
+              ],
+              [
+                717.25,
+                367.100006
+              ]
+            ],
+            "color": "#6effc440"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                712.420044,
+                380.889984
+              ],
+              [
+                735.52002,
+                373.929993
+              ],
+              [
+                758.619995,
+                380.889984
+              ],
+              [
+                748.225037,
+                380.889984
+              ],
+              [
+                735.52002,
+                377.061981
+              ],
+              [
+                722.815002,
+                380.889984
+              ]
+            ],
+            "color": "#6effc440"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              [
+                717.039978,
+                394.679993
+              ],
+              [
+                742.23999,
+                387.160004
+              ],
+              [
+                767.440002,
+                394.679993
+              ],
+              [
+                756.099976,
+                394.679993
+              ],
+              [
+                742.23999,
+                390.544006
+              ],
+              [
+                728.380005,
+                394.679993
+              ]
+            ],
+            "color": "#6effc440"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                345,
+                304
+              ],
+              [
+                975,
+                304
+              ]
+            ],
+            "width": 1,
+            "color": "#8cff786e"
+          },
+          {
+            "kind": "glow",
+            "box": [
+              492,
+              28,
+              350,
+              300
+            ],
+            "center": "#78962446",
+            "edge": "#00141e44"
+          },
+          {
+            "kind": "arc",
+            "box": [
+              543,
+              54,
+              248,
+              248
+            ],
+            "start": 135,
+            "sweep": 270,
+            "width": 1.25,
+            "color": "#aa4660a0"
+          },
+          {
+            "kind": "arc",
+            "box": [
+              537,
+              48,
+              260,
+              260
+            ],
+            "start": 140,
+            "sweep": 60,
+            "width": 2.29999995,
+            "color": "#d296beff"
+          },
+          {
+            "kind": "arc",
+            "box": [
+              537,
+              48,
+              260,
+              260
+            ],
+            "start": 345,
+            "sweep": 55,
+            "width": 3,
+            "color": "#ebff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                589.218262,
+                255.781738
+              ],
+              [
+                596.289307,
+                248.710678
+              ]
+            ],
+            "width": 1,
+            "color": "#aa8caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                582.735107,
+                248.706619
+              ],
+              [
+                585.799255,
+                246.135468
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                576.89325,
+                241.093414
+              ],
+              [
+                580.169861,
+                238.799103
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                571.737183,
+                232.999985
+              ],
+              [
+                575.201294,
+                230.999985
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                567.306152,
+                224.488022
+              ],
+              [
+                570.931396,
+                222.797546
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                563.633789,
+                215.622192
+              ],
+              [
+                567.392578,
+                214.25412
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                560.748169,
+                206.470078
+              ],
+              [
+                570.40741,
+                203.881897
+              ]
+            ],
+            "width": 1,
+            "color": "#aa8caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                558.671143,
+                197.101318
+              ],
+              [
+                562.610352,
+                196.406723
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                557.418579,
+                187.587128
+              ],
+              [
+                561.403381,
+                187.238495
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                557,
+                177.999985
+              ],
+              [
+                561,
+                177.999985
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                557.418579,
+                168.412857
+              ],
+              [
+                561.403381,
+                168.76149
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                558.671143,
+                158.898666
+              ],
+              [
+                562.610352,
+                159.593262
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                560.748169,
+                149.529877
+              ],
+              [
+                570.40741,
+                152.118073
+              ]
+            ],
+            "width": 1,
+            "color": "#aa8caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                563.633789,
+                140.377777
+              ],
+              [
+                567.392578,
+                141.745865
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                567.306152,
+                131.511993
+              ],
+              [
+                570.931396,
+                133.202469
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                571.737244,
+                122.999985
+              ],
+              [
+                575.201294,
+                124.999985
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                576.893311,
+                114.90657
+              ],
+              [
+                580.169922,
+                117.200882
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                582.735107,
+                107.293365
+              ],
+              [
+                585.799316,
+                109.864517
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                589.218262,
+                100.218262
+              ],
+              [
+                596.289307,
+                107.28933
+              ]
+            ],
+            "width": 1,
+            "color": "#aa8caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                596.293396,
+                93.7350998
+              ],
+              [
+                598.864502,
+                96.7992783
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                603.906616,
+                87.8932648
+              ],
+              [
+                606.200928,
+                91.1698761
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                612,
+                82.7371979
+              ],
+              [
+                614,
+                86.2013016
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                620.512024,
+                78.3061371
+              ],
+              [
+                622.202454,
+                81.9313736
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                629.377808,
+                74.6338043
+              ],
+              [
+                630.74585,
+                78.3925781
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                638.529907,
+                71.7481537
+              ],
+              [
+                641.118103,
+                81.4074097
+              ]
+            ],
+            "width": 1,
+            "color": "#aa8caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                647.898682,
+                69.6711426
+              ],
+              [
+                648.593323,
+                73.6103745
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                657.412842,
+                68.4185791
+              ],
+              [
+                657.761475,
+                72.4033585
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                667,
+                68
+              ],
+              [
+                667,
+                72
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                676.587158,
+                68.4185791
+              ],
+              [
+                676.238525,
+                72.4033585
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                686.101318,
+                69.6711578
+              ],
+              [
+                685.406738,
+                73.6103897
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                695.470154,
+                71.7481766
+              ],
+              [
+                692.881958,
+                81.4074326
+              ]
+            ],
+            "width": 1,
+            "color": "#aa8caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                704.622192,
+                74.633812
+              ],
+              [
+                703.25415,
+                78.3925858
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                713.487976,
+                78.3061371
+              ],
+              [
+                711.797546,
+                81.9313736
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                722.000061,
+                82.7372284
+              ],
+              [
+                720.000061,
+                86.2013245
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                730.093445,
+                87.8933029
+              ],
+              [
+                727.799133,
+                91.1699066
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                737.706604,
+                93.7351074
+              ],
+              [
+                735.135498,
+                96.7992859
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                744.781738,
+                100.218239
+              ],
+              [
+                737.710693,
+                107.289314
+              ]
+            ],
+            "width": 1,
+            "color": "#aa8caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                751.264893,
+                107.293388
+              ],
+              [
+                748.200745,
+                109.864532
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                757.10675,
+                114.906616
+              ],
+              [
+                753.830139,
+                117.20092
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                762.262817,
+                123.000031
+              ],
+              [
+                758.798706,
+                125.000031
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                766.693848,
+                131.512024
+              ],
+              [
+                763.068604,
+                133.202484
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                770.366211,
+                140.377762
+              ],
+              [
+                766.607422,
+                141.74585
+              ]
+            ],
+            "width": 1,
+            "color": "#508caae6"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                773.251831,
+                149.529922
+              ],
+              [
+                763.59259,
+                152.118118
+              ]
+            ],
+            "width": 1,
+            "color": "#dcff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                775.328857,
+                158.898727
+              ],
+              [
+                771.389648,
+                159.593323
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                776.581421,
+                168.412842
+              ],
+              [
+                772.596619,
+                168.761459
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                777,
+                178.000015
+              ],
+              [
+                773,
+                178.000015
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                776.581421,
+                187.587204
+              ],
+              [
+                772.596619,
+                187.238571
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                775.328857,
+                197.101318
+              ],
+              [
+                771.389648,
+                196.406723
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                773.251831,
+                206.470108
+              ],
+              [
+                763.59259,
+                203.881912
+              ]
+            ],
+            "width": 1,
+            "color": "#dcff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                770.36615,
+                215.622284
+              ],
+              [
+                766.607422,
+                214.254196
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                766.693848,
+                224.488022
+              ],
+              [
+                763.068604,
+                222.797546
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                762.262756,
+                233.000061
+              ],
+              [
+                758.798645,
+                231.000046
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                757.106689,
+                241.093414
+              ],
+              [
+                753.830078,
+                238.799103
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                751.264893,
+                248.706635
+              ],
+              [
+                748.200684,
+                246.135498
+              ]
+            ],
+            "width": 1,
+            "color": "#78ff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                744.781738,
+                255.781784
+              ],
+              [
+                737.710632,
+                248.710724
+              ]
+            ],
+            "width": 1,
+            "color": "#dcff5c54"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                667,
+                178
+              ],
+              [
+                760.902161,
+                197.959518
+              ]
+            ],
+            "width": 2.5,
+            "color": "#e6ff5c54"
+          },
+          {
+            "kind": "emblem",
+            "at": [
+              667,
+              178,
+              2.5999999,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "gradient",
+        "box": [
+          345,
+          372,
+          630,
+          122
+        ],
+        "fill": [
+          345,
+          373,
+          630,
+          120
+        ],
+        "from": "#000f1734",
+        "to": "#cd0f1734",
+        "angle": 90
+      }
+    ],
+    "icon": [
+      {
+        "color": "#0a1026",
+        "points": [
+          [
+            3,
+            0
+          ],
+          [
+            63,
+            0
+          ],
+          [
+            63,
+            53
+          ],
+          [
+            53,
+            63
+          ],
+          [
+            0,
+            63
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      {
+        "color": "#172144",
+        "points": [
+          [
+            3,
+            0
+          ],
+          [
+            51,
+            0
+          ],
+          [
+            0,
+            52
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      {
+        "color": "#ff5c54",
+        "points": [
+          [
+            47,
+            4
+          ],
+          [
+            59,
+            4
+          ],
+          [
+            56,
+            7
+          ],
+          [
+            44,
+            7
+          ]
+        ]
+      },
+      {
+        "color": "#e1e9ff",
+        "points": [
+          [
+            52.18,
+            34
+          ],
+          [
+            52.0030797332104,
+            36.69928165511067
+          ],
+          [
+            51.47534608765793,
+            39.35237785272013
+          ],
+          [
+            50.60582873233341,
+            41.913893381310054
+          ],
+          [
+            49.40940535026219,
+            44.339999999999996
+          ],
+          [
+            47.90654707722274,
+            46.589186351900345
+          ],
+          [
+            46.1229682349378,
+            48.6229682349378
+          ],
+          [
+            44.089186351900345,
+            50.40654707722274
+          ],
+          [
+            41.84,
+            51.90940535026219
+          ],
+          [
+            39.41389338131006,
+            53.10582873233341
+          ],
+          [
+            36.85237785272013,
+            53.97534608765793
+          ],
+          [
+            34.19928165511067,
+            54.5030797332104
+          ],
+          [
+            31.5,
+            54.68
+          ],
+          [
+            28.800718344889333,
+            54.5030797332104
+          ],
+          [
+            26.147622147279876,
+            53.97534608765793
+          ],
+          [
+            23.58610661868995,
+            53.10582873233341
+          ],
+          [
+            21.160000000000004,
+            51.90940535026219
+          ],
+          [
+            18.910813648099655,
+            50.40654707722274
+          ],
+          [
+            16.8770317650622,
+            48.6229682349378
+          ],
+          [
+            15.09345292277726,
+            46.589186351900345
+          ],
+          [
+            13.590594649737806,
+            44.339999999999996
+          ],
+          [
+            12.39417126766659,
+            41.91389338131006
+          ],
+          [
+            11.524653912342071,
+            39.35237785272013
+          ],
+          [
+            10.996920266789601,
+            36.699281655110674
+          ],
+          [
+            10.82,
+            34
+          ],
+          [
+            10.996920266789601,
+            31.30071834488933
+          ],
+          [
+            11.524653912342067,
+            28.64762214727987
+          ],
+          [
+            12.39417126766659,
+            26.086106618689946
+          ],
+          [
+            13.590594649737806,
+            23.660000000000004
+          ],
+          [
+            15.093452922777256,
+            21.410813648099655
+          ],
+          [
+            16.877031765062192,
+            19.377031765062206
+          ],
+          [
+            18.910813648099655,
+            17.59345292277726
+          ],
+          [
+            21.15999999999999,
+            16.090594649737813
+          ],
+          [
+            23.58610661868995,
+            14.89417126766659
+          ],
+          [
+            26.147622147279876,
+            14.024653912342067
+          ],
+          [
+            28.800718344889333,
+            13.496920266789601
+          ],
+          [
+            31.499999999999996,
+            13.32
+          ],
+          [
+            34.19928165511066,
+            13.496920266789598
+          ],
+          [
+            36.85237785272012,
+            14.024653912342064
+          ],
+          [
+            39.41389338131005,
+            14.894171267666586
+          ],
+          [
+            41.84,
+            16.09059464973781
+          ],
+          [
+            44.089186351900324,
+            17.593452922777246
+          ],
+          [
+            46.1229682349378,
+            19.377031765062192
+          ],
+          [
+            47.90654707722274,
+            21.410813648099648
+          ],
+          [
+            49.40940535026219,
+            23.65999999999999
+          ],
+          [
+            50.60582873233341,
+            26.086106618689946
+          ],
+          [
+            51.475346087657925,
+            28.647622147279854
+          ],
+          [
+            52.0030797332104,
+            31.300718344889333
+          ]
+        ]
+      },
+      {
+        "color": "#0e1634",
+        "points": [
+          [
+            47.48,
+            34
+          ],
+          [
+            47.34328888475349,
+            36.08580855167642
+          ],
+          [
+            46.93549470409931,
+            38.13592834073828
+          ],
+          [
+            46.26359492953036,
+            40.11528124919413
+          ],
+          [
+            45.33908595247533,
+            41.989999999999995
+          ],
+          [
+            44.177786377853934,
+            43.72800763555936
+          ],
+          [
+            42.79956636336103,
+            45.29956636336103
+          ],
+          [
+            41.22800763555936,
+            46.677786377853934
+          ],
+          [
+            39.49,
+            47.83908595247533
+          ],
+          [
+            37.61528124919413,
+            48.76359492953036
+          ],
+          [
+            35.63592834073828,
+            49.43549470409931
+          ],
+          [
+            33.58580855167643,
+            49.84328888475349
+          ],
+          [
+            31.5,
+            49.98
+          ],
+          [
+            29.414191448323574,
+            49.84328888475349
+          ],
+          [
+            27.36407165926172,
+            49.43549470409931
+          ],
+          [
+            25.38471875080587,
+            48.76359492953036
+          ],
+          [
+            23.510000000000005,
+            47.83908595247533
+          ],
+          [
+            21.771992364440642,
+            46.677786377853934
+          ],
+          [
+            20.200433636638973,
+            45.29956636336103
+          ],
+          [
+            18.822213622146066,
+            43.72800763555936
+          ],
+          [
+            17.66091404752467,
+            41.989999999999995
+          ],
+          [
+            16.736405070469637,
+            40.11528124919413
+          ],
+          [
+            16.06450529590069,
+            38.13592834073829
+          ],
+          [
+            15.65671111524651,
+            36.08580855167643
+          ],
+          [
+            15.520000000000001,
+            34
+          ],
+          [
+            15.65671111524651,
+            31.914191448323574
+          ],
+          [
+            16.064505295900688,
+            29.864071659261718
+          ],
+          [
+            16.736405070469637,
+            27.884718750805867
+          ],
+          [
+            17.66091404752467,
+            26.010000000000005
+          ],
+          [
+            18.822213622146062,
+            24.271992364440642
+          ],
+          [
+            20.200433636638966,
+            22.700433636638977
+          ],
+          [
+            21.771992364440642,
+            21.322213622146066
+          ],
+          [
+            23.509999999999994,
+            20.160914047524674
+          ],
+          [
+            25.38471875080587,
+            19.236405070469637
+          ],
+          [
+            27.36407165926172,
+            18.564505295900688
+          ],
+          [
+            29.414191448323574,
+            18.15671111524651
+          ],
+          [
+            31.499999999999996,
+            18.020000000000003
+          ],
+          [
+            33.58580855167642,
+            18.15671111524651
+          ],
+          [
+            35.635928340738275,
+            18.564505295900688
+          ],
+          [
+            37.615281249194126,
+            19.236405070469637
+          ],
+          [
+            39.49,
+            20.16091404752467
+          ],
+          [
+            41.228007635559344,
+            21.32221362214605
+          ],
+          [
+            42.79956636336102,
+            22.70043363663897
+          ],
+          [
+            44.177786377853934,
+            24.27199236444064
+          ],
+          [
+            45.33908595247532,
+            26.009999999999994
+          ],
+          [
+            46.26359492953036,
+            27.88471875080587
+          ],
+          [
+            46.935494704099305,
+            29.864071659261704
+          ],
+          [
+            47.34328888475349,
+            31.914191448323574
+          ]
+        ]
+      },
+      {
+        "color": "#2e68d6",
+        "points": [
+          [
+            45.6,
+            34
+          ],
+          [
+            45.47937254537072,
+            35.84041931030273
+          ],
+          [
+            45.11955415067587,
+            37.64934853594554
+          ],
+          [
+            44.52670140840914,
+            39.39583639634777
+          ],
+          [
+            43.71095819336058,
+            41.05
+          ],
+          [
+            42.68628209810642,
+            42.58353614902296
+          ],
+          [
+            41.47020561473032,
+            43.97020561473032
+          ],
+          [
+            40.08353614902296,
+            45.18628209810642
+          ],
+          [
+            38.550000000000004,
+            46.21095819336058
+          ],
+          [
+            36.89583639634777,
+            47.02670140840914
+          ],
+          [
+            35.14934853594554,
+            47.61955415067587
+          ],
+          [
+            33.34041931030273,
+            47.97937254537072
+          ],
+          [
+            31.5,
+            48.1
+          ],
+          [
+            29.659580689697272,
+            47.97937254537072
+          ],
+          [
+            27.850651464054458,
+            47.61955415067587
+          ],
+          [
+            26.10416360365224,
+            47.026701408409146
+          ],
+          [
+            24.450000000000003,
+            46.21095819336058
+          ],
+          [
+            22.91646385097704,
+            45.18628209810642
+          ],
+          [
+            21.529794385269682,
+            43.97020561473032
+          ],
+          [
+            20.313717901893586,
+            42.58353614902296
+          ],
+          [
+            19.289041806639414,
+            41.05
+          ],
+          [
+            18.473298591590858,
+            39.39583639634777
+          ],
+          [
+            17.88044584932414,
+            37.64934853594555
+          ],
+          [
+            17.520627454629274,
+            35.840419310302735
+          ],
+          [
+            17.4,
+            34
+          ],
+          [
+            17.520627454629274,
+            32.15958068969727
+          ],
+          [
+            17.880445849324136,
+            30.350651464054458
+          ],
+          [
+            18.473298591590854,
+            28.604163603652236
+          ],
+          [
+            19.28904180663941,
+            26.950000000000003
+          ],
+          [
+            20.313717901893583,
+            25.41646385097704
+          ],
+          [
+            21.529794385269675,
+            24.029794385269685
+          ],
+          [
+            22.91646385097704,
+            22.81371790189359
+          ],
+          [
+            24.449999999999996,
+            21.789041806639418
+          ],
+          [
+            26.10416360365224,
+            20.973298591590854
+          ],
+          [
+            27.850651464054458,
+            20.380445849324136
+          ],
+          [
+            29.659580689697272,
+            20.020627454629274
+          ],
+          [
+            31.499999999999996,
+            19.9
+          ],
+          [
+            33.34041931030272,
+            20.02062745462927
+          ],
+          [
+            35.149348535945535,
+            20.380445849324136
+          ],
+          [
+            36.89583639634776,
+            20.973298591590854
+          ],
+          [
+            38.550000000000004,
+            21.789041806639418
+          ],
+          [
+            40.08353614902295,
+            22.813717901893575
+          ],
+          [
+            41.47020561473032,
+            24.02979438526968
+          ],
+          [
+            42.68628209810641,
+            25.416463850977035
+          ],
+          [
+            43.71095819336058,
+            26.949999999999996
+          ],
+          [
+            44.526701408409146,
+            28.60416360365224
+          ],
+          [
+            45.11955415067586,
+            30.350651464054447
+          ],
+          [
+            45.47937254537072,
+            32.15958068969727
+          ]
+        ]
+      },
+      {
+        "color": "#0e1634",
+        "points": [
+          [
+            32.628,
+            34
+          ],
+          [
+            32.628,
+            19.9
+          ],
+          [
+            30.372,
+            19.9
+          ],
+          [
+            30.372,
+            34
+          ]
+        ]
+      },
+      {
+        "color": "#0e1634",
+        "points": [
+          [
+            31.848571169654942,
+            35.07279175038093
+          ],
+          [
+            45.25846804941661,
+            30.715652129694174
+          ],
+          [
+            44.56132571010672,
+            28.57006862893231
+          ],
+          [
+            31.151428830345058,
+            32.92720824961907
+          ]
+        ]
+      },
+      {
+        "color": "#0e1634",
+        "points": [
+          [
+            30.58742883034506,
+            34.663021764585906
+          ],
+          [
+            38.87520088766893,
+            46.07016138527267
+          ],
+          [
+            40.70034322697881,
+            44.74411785610085
+          ],
+          [
+            32.41257116965494,
+            33.336978235414094
+          ]
+        ]
+      },
+      {
+        "color": "#0e1634",
+        "points": [
+          [
+            30.58742883034506,
+            33.336978235414094
+          ],
+          [
+            22.29965677302119,
+            44.74411785610085
+          ],
+          [
+            24.124799112331072,
+            46.07016138527267
+          ],
+          [
+            32.41257116965494,
+            34.663021764585906
+          ]
+        ]
+      },
+      {
+        "color": "#0e1634",
+        "points": [
+          [
+            31.84857116965494,
+            32.92720824961906
+          ],
+          [
+            18.438674289893275,
+            28.57006862893231
+          ],
+          [
+            17.741531950583393,
+            30.715652129694178
+          ],
+          [
+            31.15142883034506,
+            35.07279175038094
+          ]
+        ]
+      },
+      {
+        "color": "#e1e9ff",
+        "points": [
+          [
+            35.26,
+            34
+          ],
+          [
+            35.1318811068469,
+            34.97315960958548
+          ],
+          [
+            34.75625551822949,
+            35.88
+          ],
+          [
+            34.15872149726142,
+            36.65872149726142
+          ],
+          [
+            33.38,
+            37.25625551822949
+          ],
+          [
+            32.47315960958548,
+            37.6318811068469
+          ],
+          [
+            31.5,
+            37.76
+          ],
+          [
+            30.526840390414524,
+            37.6318811068469
+          ],
+          [
+            29.62,
+            37.25625551822949
+          ],
+          [
+            28.841278502738582,
+            36.65872149726142
+          ],
+          [
+            28.24374448177051,
+            35.88
+          ],
+          [
+            27.868118893153103,
+            34.97315960958548
+          ],
+          [
+            27.740000000000002,
+            34
+          ],
+          [
+            27.868118893153103,
+            33.02684039041452
+          ],
+          [
+            28.24374448177051,
+            32.120000000000005
+          ],
+          [
+            28.84127850273858,
+            31.341278502738582
+          ],
+          [
+            29.619999999999997,
+            30.743744481770513
+          ],
+          [
+            30.526840390414524,
+            30.368118893153103
+          ],
+          [
+            31.5,
+            30.240000000000002
+          ],
+          [
+            32.47315960958548,
+            30.368118893153103
+          ],
+          [
+            33.38,
+            30.743744481770513
+          ],
+          [
+            34.15872149726142,
+            31.341278502738582
+          ],
+          [
+            34.75625551822949,
+            32.12
+          ],
+          [
+            35.1318811068469,
+            33.02684039041452
+          ]
+        ]
+      },
+      {
+        "color": "#0e1634",
+        "points": [
+          [
+            39.696799999999996,
+            5.611999999999998
+          ],
+          [
+            22.2504,
+            37.666
+          ],
+          [
+            30.9736,
+            37.666
+          ],
+          [
+            24.4312,
+            63.516000000000005
+          ],
+          [
+            44.0584,
+            29.394
+          ],
+          [
+            35.3352,
+            29.394
+          ]
+        ]
+      },
+      {
+        "color": "#ffc838",
+        "points": [
+          [
+            38.08,
+            7.68
+          ],
+          [
+            23.04,
+            36.82
+          ],
+          [
+            30.56,
+            36.82
+          ],
+          [
+            24.92,
+            60.32
+          ],
+          [
+            41.84,
+            29.3
+          ],
+          [
+            34.32,
+            29.3
+          ]
+        ]
+      }
+    ]
+  }
+}
