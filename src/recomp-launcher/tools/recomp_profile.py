@@ -171,6 +171,15 @@ def _setting(st, where, plan):
     _text(st["label"], f"{where}.label")
     if st["page"] not in PAGE_NUMBERS or not isinstance(st["slot"], int) or st["store"] not in ("keys", "launcher", "file"):
         raise ValueError(f"{PROFILE}: {where} has a page of {sorted(PAGE_NUMBERS)}, a slot, and the store keys, launcher or file")
+    if "other" in st:
+        other = st["other"]
+        numbers = ("least", "most", "cap", "digits", "play_most", "floor")
+        if (not isinstance(other, dict) or not {"most", "label"} <= set(other)
+                or set(other) - {*numbers, "suffix", "label", "sets"}
+                or any(not isinstance(other.get(k, 0), int) or other.get(k, 0) < 0 for k in numbers)
+                or not other.get("least", 0) <= other.get("floor", 0) <= other["most"] and other.get("floor", 0)):
+            raise ValueError(f"{PROFILE}: {where}.other has most and label, and may have {[*numbers, 'suffix', 'sets']} "
+                             "(a floor between least and most)")
     files = {f["name"] for f in plan.get("files", [])}
     if st["store"] == "file":
         if st.get("file") not in files:
@@ -767,8 +776,9 @@ def settings_header(profile=None):
         other = s.get("other")
         other_text = ("core::Other{" + ", ".join([str(other.get("least", 0)), str(other["most"]), str(other.get("cap", 0)),
                                                 str(other.get("digits", 0)), _c(other.get("suffix", "")), _c(other["label"]),
-                                                str(other.get("play_most", 0)), s["_other_sets"]]) + "}"
-                      if other else "core::Other{0, 0, 0, 0, \"\", \"\", 0, {}}")
+                                                str(other.get("play_most", 0)), s["_other_sets"],
+                                                str(other.get("floor", 0))]) + "}"
+                      if other else "core::Other{0, 0, 0, 0, \"\", \"\", 0, {}, 0}")
         automatic = {"scale": "Scale", "rate": "Rate"}.get(s.get("automatic"), "None")
         standard = [ch["value"] for ch in s["choices"]].index(s["default"])
         lines.append("    core::Setting{" + ", ".join([

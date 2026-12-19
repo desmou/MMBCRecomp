@@ -49,6 +49,7 @@ struct Other {
     std::string_view label;    // the added choice's label, {} for the number ("{} fps")
     int play_most = 0;         // RecompLauncher's --name=N takes such a number up to this (0: only the choices)
     std::span<const Assign> sets = {};  // (a File setting) written before the number itself, as a mod it needs turned on
+    int floor = 0;             // a number below it, or a text atoi reads as one, is read as it (0: none)
 };
 
 enum class Automatic { None, Scale, Rate };

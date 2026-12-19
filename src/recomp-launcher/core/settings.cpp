@@ -61,6 +61,7 @@ std::string value_from(const Setting& s, std::string_view found) {
     } else {
         n = std::atoi(std::string(number).c_str());
     }
+    if (s.other.floor && n < s.other.floor) n = s.other.floor;
     if (n < s.other.least || n > s.other.most) return {};
     if (s.other.cap && n > s.other.cap) n = s.other.cap;
     auto text = std::to_string(n);
@@ -202,6 +203,7 @@ std::string file_setting(const Setting& s, const Texts& texts) {
     }
     if (s.other.digits && (!all_digits(number) || number.size() > static_cast<size_t>(s.other.digits))) return {};
     int n = std::atoi(std::string(number).c_str());
+    if (s.other.floor && n < s.other.floor) n = s.other.floor;
     if (n < s.other.least || n > s.other.most) return {};
     if (s.other.cap && n > s.other.cap) n = s.other.cap;
     return std::to_string(n);

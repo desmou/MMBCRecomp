@@ -99,7 +99,7 @@ constexpr Setting table[] = {
     {"rumble", "Rumble", core::Page(4), 0, Store::File, "", rumble_choices, 0, {}, core::Automatic::None, true, true, "state",
      "", false, rumble_absent},
     {"fps", "Frame rate", core::Page(1), 3, Store::File, "@test.rate/rate.values.frame-rate", rate_choices, 0,
-     {1, 1000, 0, 0, "", "{} fps"}, core::Automatic::None, true, true, "state", "", true, f_absent},
+     {1, 1000, 0, 0, "", "{} fps", 0, {}, 1}, core::Automatic::None, true, true, "state", "", true, f_absent},
     {"lines", "Scanlines", core::Page(2), 1, Store::File, "video.scanlines", lines_choices, 0, {}, core::Automatic::None,
      true, true, "settings"},
 };
@@ -181,6 +181,10 @@ int main() {
     CHECK(read("", "[[feature]]\npackage_id = \"test.rate\"\nid = \"rate\"\nenabled = true\n[feature.values]\nframe-rate = \"100\"\n").value[5] == "100");
     CHECK(read("", "[[feature]]\npackage_id = \"test.rate\"\nid = \"rate\"\nenabled = false\n[feature.values]\nframe-rate = \"100\"\n").value[5] == "0");
     CHECK(core::label_of(table[5], "100") == "100 fps");
+    // (a rate the feature cannot take, as a number below the floor or no number, is read as the floor: 1 fps)
+    for (auto rate : {"abc", "0", "-5", ""})
+        CHECK(read("", std::string("[[feature]]\npackage_id = \"test.rate\"\nid = \"rate\"\nenabled = true\n[feature.values]\n"
+                                   "frame-rate = \"") + rate + "\"\n").value[5] == "1");
 
     // Writing: only what changed, in the setting's form, in order.
     {

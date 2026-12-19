@@ -381,7 +381,8 @@
             "video.present_thread",
             "true"
           ]
-        ]
+        ],
+        "floor": 1
       },
       "default": "0"
     },
