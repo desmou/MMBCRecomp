@@ -281,6 +281,36 @@ CONTROLS_MANIFEST = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 """
 
 
+# Resource 1, which Windows applies to the whole launcher, for a console whose launchers were made with it
+# (windows_manifest "window"): their controls are Common Controls 6's, the DPI awareness and the UTF-8 code page are
+# declared. A console's "dialog" launchers have none: their window keeps the controls it was made with.
+WINDOW_MANIFEST = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity type="win32" name="{name}.Launcher" version="1.0.0.0" processorArchitecture="amd64"/>
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security>
+  </trustInfo>
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </windowsSettings>
+  </application>
+  <dependency><dependentAssembly>
+    <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0"
+                      processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/>
+  </dependentAssembly></dependency>
+</assembly>
+"""
+
+
+def window_manifest():
+    """The launcher's resource 1, or None (the console's windows_manifest); named after the game's repository."""
+    if CONSOLE["windows_manifest"] != "window":
+        return None
+    return WINDOW_MANIFEST.format(name=REPOSITORY.rsplit("/", 1)[1])
+
+
 def release_version(source):
     match = re.fullmatch(r"([1-9][0-9]{0,8}) ([0-9]+\.[0-9]+\.[0-9]+)\n?", source["release/version.txt"].decode())
     if not match:
@@ -865,7 +895,11 @@ def windows_launcher(source, work, compiler, build, version, feed, key, cache, a
     # Resource 3 (a manifest Windows does not apply by itself): the installation dialog activates it for its own controls,
     # so they have the system's look, while the launcher's window keeps the controls it was made with.
     (work / "controls.manifest").write_text(CONTROLS_MANIFEST, encoding="ascii")
-    (work / "bundle.rc").write_text('1 ICON "launcher.ico"\n3 24 "controls.manifest"\n201 RCDATA "support.zip"\n'
+    window = window_manifest()
+    if window:
+        (work / "launcher.manifest").write_text(window, encoding="utf-8", newline="\n")
+    (work / "bundle.rc").write_text('1 ICON "launcher.ico"\n' + ('1 24 "launcher.manifest"\n' if window else '') +
+                                    '3 24 "controls.manifest"\n201 RCDATA "support.zip"\n'
                                     '203 RCDATA "update.json"\n' +
                                     ''.join(f'{rid} RCDATA "{name}"\n' for rid, (name, _) in images.items()),
                                     encoding="ascii")

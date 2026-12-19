@@ -17,6 +17,7 @@
   "settings_in_build": false,
   "play_window": "mode",
   "kept_disc": "{region}/{game_dir}/disc.iso",
+  "windows_manifest": "dialog",
   "build_action": "rebuild",
   "saves_folder": "",
   "texts": {

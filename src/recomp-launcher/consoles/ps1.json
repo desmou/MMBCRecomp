@@ -16,6 +16,7 @@
   "settings_in_build": true,
   "play_window": "bigpicture",
   "kept_disc": "{region}/disc/{disc_cue}",
+  "windows_manifest": "window",
   "build_action": "game_folder",
   "saves_folder": "Memory Cards",
   "legacy_linux_tools": "tools",
