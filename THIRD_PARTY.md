@@ -37,7 +37,9 @@ kept here in full in `src/recomp-launcher` at the version `src/recomp-launcher.t
 Recomp, Mega Man X8 Recomp, Contra: Shattered Soldier Recomp and Command Mission Recomp) and from this
 game's own earlier launcher. This game supplies its names, settings and artwork in `release/game.json`;
 the artwork (the wheel and bolt emblem, the dial and the road) is original and drawn in code from that
-file.
+file. `release/game.json` is licensed under GPL-3.0-only, as the shared launcher it is compiled into
+is, so that the launchers built from the two are under that one license. The game's source the launcher
+carries, which the player's PC builds the game from, is a separate work under [LICENSE](LICENSE).
 
 The installed Windows launcher has a `Notices` folder with the notices of what it links and
 carries; `release/notices` holds them in the source, and the packager takes WinSparkle's own notices

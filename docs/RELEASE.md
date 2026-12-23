@@ -157,6 +157,11 @@ Test installations used `MMBC_TEST_ACCOUNT` (a folder for the account's folders,
 | Linux (WSL, the same PC) | 0.2.1's script set the game up (not portable, under a made-up `HOME`, 3 minutes). The new program, from its unpacked folder: the tools moved from `~/.cache` to `Tools`, `--install` put it in `~/.local/bin` and the applications menu, every file identical, `verify` passed. With a new installation, `--update-game` built it in 94 s and carried the settings, keys and memory cards. |
 | Packaging | The shared packager's source ZIP is `source_bundle.py`'s, checked against its manifest; the release scripts' and launcher's own files stay out of it (`tests/test_shared_launcher.py`). |
 
+Since these checks (2026-12-23), `README.md` and `THIRD_PARTY.md` say that `release/game.json` is GPL-3.0-only,
+as the shared launcher is. Both are in the source the player's PC builds from, so the installation is now
+`b15a6c284fc69545`; the game's code and the launcher are unchanged, and an update from 0.2.1 still builds the
+game once.
+
 ## Not yet done
 
 - Linux on a Linux PC, a Steam Deck, another distribution or a graphics driver other than WSLg's,

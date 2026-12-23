@@ -244,7 +244,8 @@ how the launcher builds the game and what it checks.
 
 [PolyForm Noncommercial License 1.0.0](LICENSE), the license of the PSXRecomp framework this port is
 built on, with PSXRecomp's [additional permissions](psxrecomp/PERMISSIONS.md).
-[THIRD_PARTY.md](THIRD_PARTY.md) lists every component and its license.
+`release/game.json`, this game's part of the launcher the author's recomps share, is GPL-3.0-only, as
+that launcher is. [THIRD_PARTY.md](THIRD_PARTY.md) lists every component and its license.
 
 This project is not affiliated with Capcom or Sony. *Mega Man* and *Battle & Chase* are trademarks of
 Capcom. Developed with AI assistance (Claude).
